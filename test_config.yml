@@ -422,6 +422,10 @@ services:
       bind:
         create_host_path: true
   homeassistant:
+    devices:
+    - /dev/null:/dev/ttyACM0
+    dns:
+    - 1.1.1.1
     environment:
       GUID: "1000"
       PUID: "1000"

@@ -1,8 +1,11 @@
 services:
   homeassistant:
     image: 'ghcr.io/home-assistant/home-assistant:${HOME_ASSISTANT_IMAGE_VERSION:-stable}'
-    # devices: # For passing through USB, serial or gpio devices.
-    # - '/dev/ttyUSB0:/dev/ttyUSB0'
+    devices: # For passing through USB, serial or gpio devices.
+      # Zigbee coordinator, e.g. /dev/serial/by-id/usb-ITEAD_SONOFF_Zigbee_...
+      - '${HOME_ASSISTANT_ZIGBEE_DEVICE:-/dev/null}:/dev/ttyACM0'
+    dns:
+      - '${HOME_ASSISTANT_DNS:-1.1.1.1}'
     environment:
       GUID: 1000
       PUID: 1000
