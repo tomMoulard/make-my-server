@@ -43,6 +43,7 @@ in the rtest repository: <https://github.com/tomMoulard/rtest>.
 |---|---|---|
 | `RTEST_IMAGE_VERSION` | `latest` | Tag of the `tommoulard/rtest` image. |
 | `RTEST_SSH_PORT` | `2222` | Host port for SSH. |
+| `RTEST_DNS` | `1.1.1.1` | DNS server for the tests and the inner Docker engine. |
 | `RTEST_COPY_MODE` | `copy` | `copy` or `hardlink`, see "Cache" in the rtest repository. |
 | `RTEST_MAX_RUNS` | CPU count | The most runs at the same time. Other runs wait in a queue. |
 | `RTEST_MIN_FREE_MEMORY_MB` | `1024` | A new run waits while less memory is free. |

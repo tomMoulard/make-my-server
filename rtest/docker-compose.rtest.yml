@@ -6,6 +6,10 @@ networks:
 services:
   rtest:
     image: 'tommoulard/rtest:${RTEST_IMAGE_VERSION:-latest}'
+    # An explicit resolver: the tests and the inner Docker engine need DNS
+    # even when the host resolv.conf gives Docker no upstream server.
+    dns:
+      - '${RTEST_DNS:-1.1.1.1}'
     environment:
       RTEST_COPY_MODE: '${RTEST_COPY_MODE:-copy}'
       RTEST_DOCKER_PRUNE_UNTIL: '${RTEST_DOCKER_PRUNE_UNTIL:-72h}'

@@ -1541,6 +1541,8 @@ services:
     networks:
       rocketchat-internal: null
   rtest:
+    dns:
+    - 1.1.1.1
     environment:
       RTEST_COPY_MODE: copy
       RTEST_DOCKER_PRUNE_UNTIL: 72h
