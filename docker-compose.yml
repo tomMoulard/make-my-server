@@ -32,6 +32,7 @@ include:
   - path: 'portainer/docker-compose.portainer.yml'
   - path: 'remotely/docker-compose.remotely.yml'
   - path: 'rocketchat/docker-compose.rocket-chat.yml'
+  - path: 'rtest/docker-compose.rtest.yml'
   - path: 'searxng/docker-compose.searxng.yml'
   - path: 'sharelatex/docker-compose.sharelatex.yml'
   - path: 'sonarr/docker-compose.sonarr.yml'

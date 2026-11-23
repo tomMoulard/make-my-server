@@ -1,0 +1,34 @@
+# rtest: remote test runner over SSH. Image and client:
+# https://github.com/tomMoulard/rtest
+networks:
+  rtest: {}
+
+services:
+  rtest:
+    image: 'tommoulard/rtest:${RTEST_IMAGE_VERSION:-latest}'
+    environment:
+      RTEST_COPY_MODE: '${RTEST_COPY_MODE:-copy}'
+      RTEST_DOCKER_PRUNE_UNTIL: '${RTEST_DOCKER_PRUNE_UNTIL:-72h}'
+      RTEST_SOURCE_TTL_DAYS: '${RTEST_SOURCE_TTL_DAYS:-14}'
+    hostname: 'rtest'
+    labels:
+      # SSH carries no host name, so Traefik cannot route it: rtest
+      # publishes its own port.
+      traefik.enable: false
+    # Tests run arbitrary code: keep them off the shared srv network.
+    networks:
+      - 'rtest'
+    ports:
+      - '${RTEST_SSH_PORT:-2222}:22'
+    # Docker-in-Docker needs a privileged container.
+    privileged: true
+    restart: 'always'
+    volumes:
+      - './conf:/etc/rtest:ro'
+      - './data/work:/work'
+      # A named volume: the inner Docker engine needs a file system that
+      # supports overlayfs, which a bind mount does not always provide.
+      - 'rtest-docker:/var/lib/docker'
+
+volumes:
+  rtest-docker: {}

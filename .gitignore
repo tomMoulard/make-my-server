@@ -7,3 +7,5 @@ portainer/data
 .env.generated
 *.patch
 *.swp
+rtest/conf/authorized_keys
+rtest/data

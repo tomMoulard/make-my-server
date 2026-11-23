@@ -1536,6 +1536,40 @@ services:
       traefik.enable: "false"
     networks:
       rocketchat-internal: null
+  rtest:
+    environment:
+      RTEST_COPY_MODE: copy
+      RTEST_DOCKER_PRUNE_UNTIL: 72h
+      RTEST_SOURCE_TTL_DAYS: "14"
+    hostname: rtest
+    image: tommoulard/rtest:latest
+    labels:
+      traefik.enable: "false"
+    networks:
+      rtest: null
+    ports:
+    - mode: ingress
+      target: 22
+      published: "2222"
+      protocol: tcp
+    privileged: true
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/rtest/conf
+      target: /etc/rtest
+      read_only: true
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/rtest/data/work
+      target: /work
+      bind:
+        create_host_path: true
+    - type: volume
+      source: rtest-docker
+      target: /var/lib/docker
+      volume: {}
   runner:
     depends_on:
       gitlab:
@@ -2064,6 +2098,8 @@ networks:
     name: make-my-server_nextcloud-internal
   rocketchat-internal:
     name: make-my-server_rocketchat-internal
+  rtest:
+    name: make-my-server_rtest
   sharelatex-internal:
     name: make-my-server_sharelatex-internal
   srv:
@@ -2071,3 +2107,5 @@ networks:
 volumes:
   n8n-data:
     name: make-my-server_n8n-data
+  rtest-docker:
+    name: make-my-server_rtest-docker
