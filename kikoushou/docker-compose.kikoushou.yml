@@ -1,0 +1,10 @@
+services:
+  kikoushou-relay:
+    image: 'tommoulard/kikoushou-relay:${KIKOUSHOU_RELAY_IMAGE_VERSION:-latest}'
+    labels:
+      traefik.enable: true
+      traefik.http.routers.kikoushou-relay.rule: 'Host(`kikoushou.${SITE:-localhost}`)'
+      traefik.http.services.kikoushou-relay.loadbalancer.server.port: 4444
+    networks:
+      - 'srv'
+    restart: 'always'

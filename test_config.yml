@@ -645,6 +645,15 @@ services:
       target: /usr/share/kibana/config/kibana.yml
       bind:
         create_host_path: true
+  kikoushou-relay:
+    image: tommoulard/kikoushou-relay:latest
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.kikoushou-relay.rule: Host(`kikoushou.localhost`)
+      traefik.http.services.kikoushou-relay.loadbalancer.server.port: "4444"
+    networks:
+      srv: null
+    restart: always
   logstash:
     depends_on:
       elasticsearch:
