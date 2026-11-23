@@ -44,6 +44,9 @@ in the rtest repository: <https://github.com/tomMoulard/rtest>.
 | `RTEST_IMAGE_VERSION` | `latest` | Tag of the `tommoulard/rtest` image. |
 | `RTEST_SSH_PORT` | `2222` | Host port for SSH. |
 | `RTEST_COPY_MODE` | `copy` | `copy` or `hardlink`, see "Cache" in the rtest repository. |
+| `RTEST_MAX_RUNS` | CPU count | The most runs at the same time. Other runs wait in a queue. |
+| `RTEST_MIN_FREE_MEMORY_MB` | `1024` | A new run waits while less memory is free. |
+| `RTEST_MAX_LOAD` | CPU count | A new run waits while the load average is at or above this value. |
 | `RTEST_SOURCE_TTL_DAYS` | `14` | Days before the janitor deletes an unused project mirror. |
 | `RTEST_DOCKER_PRUNE_UNTIL` | `72h` | Age of the Docker objects that the janitor deletes. `off` disables it. |
 

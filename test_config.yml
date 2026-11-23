@@ -1540,6 +1540,9 @@ services:
     environment:
       RTEST_COPY_MODE: copy
       RTEST_DOCKER_PRUNE_UNTIL: 72h
+      RTEST_MAX_LOAD: ""
+      RTEST_MAX_RUNS: ""
+      RTEST_MIN_FREE_MEMORY_MB: ""
       RTEST_SOURCE_TTL_DAYS: "14"
     hostname: rtest
     image: tommoulard/rtest:latest

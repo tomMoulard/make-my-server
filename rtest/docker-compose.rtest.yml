@@ -9,6 +9,11 @@ services:
     environment:
       RTEST_COPY_MODE: '${RTEST_COPY_MODE:-copy}'
       RTEST_DOCKER_PRUNE_UNTIL: '${RTEST_DOCKER_PRUNE_UNTIL:-72h}'
+      # Queue limits. Empty means the default: the CPU count for runs and
+      # load, 1024 MB for free memory.
+      RTEST_MAX_LOAD: '${RTEST_MAX_LOAD:-}'
+      RTEST_MAX_RUNS: '${RTEST_MAX_RUNS:-}'
+      RTEST_MIN_FREE_MEMORY_MB: '${RTEST_MIN_FREE_MEMORY_MB:-}'
       RTEST_SOURCE_TTL_DAYS: '${RTEST_SOURCE_TTL_DAYS:-14}'
     hostname: 'rtest'
     labels:
