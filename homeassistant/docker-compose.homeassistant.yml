@@ -6,6 +6,15 @@ services:
       - '${HOME_ASSISTANT_ZIGBEE_DEVICE:-/dev/null}:/dev/ttyACM0'
     dns:
       - '${HOME_ASSISTANT_DNS:-1.1.1.1}'
+    # HA creates the files that configuration.yaml includes only when it also
+    # creates configuration.yaml. Ours is mounted, so create them here.
+    entrypoint:
+      - 'sh'
+      - '-c'
+      - |
+        [ -e /config/automations.yaml ] || echo '[]' > /config/automations.yaml
+        touch /config/scripts.yaml /config/scenes.yaml
+        exec /init
     environment:
       GUID: 1000
       PUID: 1000
@@ -23,4 +32,6 @@ services:
     restart: 'always'
     volumes:
       - './config:/config'
+      - './configuration.yaml:/config/configuration.yaml:ro'
+      - './dashboards:/config/dashboards:ro'
       - '/etc/localtime:/etc/localtime:ro'

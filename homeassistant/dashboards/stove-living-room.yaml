@@ -1,0 +1,160 @@
+views:
+  - title: 'Stove'
+    path: 'stove'
+    type: 'sections'
+    max_columns: 3
+    sections:
+      - type: 'grid'
+        cards:
+          - type: 'heading'
+            heading: 'Control'
+            icon: 'mdi:fireplace'
+          - type: 'thermostat'
+            entity: 'climate.living_room_stove'
+            name: 'Stove'
+          - type: 'tile'
+            entity: 'number.living_room_stove_power'
+            name: 'Power level'
+            features:
+              - type: 'numeric-input'
+                style: 'buttons'
+      - type: 'grid'
+        cards:
+          - type: 'heading'
+            heading: 'Status'
+            icon: 'mdi:information-outline'
+          - type: 'tile'
+            entity: 'sensor.living_room_stove_status'
+            name: 'Status'
+          - type: 'tile'
+            entity: 'sensor.living_room_stove_alarm'
+            name: 'Alarm'
+          - type: 'tile'
+            entity: 'sensor.living_room_stove_air_temperature'
+            name: 'Room air'
+          - type: 'tile'
+            entity: 'sensor.living_room_stove_smoke_temperature'
+            name: 'Flue gas'
+          - type: 'tile'
+            entity: 'sensor.living_room_stove_real_power'
+            name: 'Actual power'
+      - type: 'grid'
+        cards:
+          - type: 'heading'
+            heading: 'Heat ducts'
+            icon: 'mdi:air-filter'
+          - type: 'thermostat'
+            entity: 'climate.living_room_stove_canalization_1'
+            name: 'Duct 1'
+          - type: 'thermostat'
+            entity: 'climate.living_room_stove_canalization_2'
+            name: 'Duct 2'
+      - type: 'grid'
+        column_span: 3
+        cards:
+          - type: 'heading'
+            heading: 'Pellet bags'
+            icon: 'mdi:sack'
+          - type: 'button'
+            name: 'I opened a pellet bag'
+            icon: 'mdi:sack'
+            entity: 'counter.pellet_bags'
+            show_state: false
+            tap_action:
+              action: 'perform-action'
+              perform_action: 'counter.increment'
+              target:
+                entity_id: 'counter.pellet_bags'
+              confirmation:
+                text: 'Add one pellet bag?'
+            hold_action:
+              action: 'more-info'
+            grid_options:
+              columns: 6
+              rows: 2
+          - type: 'tile'
+            entity: 'counter.pellet_bags'
+            name: 'Bags counted'
+            state_content:
+              - 'state'
+              - 'last_changed'
+            features:
+              - type: 'counter-actions'
+                actions:
+                  - 'decrement'
+            grid_options:
+              columns: 6
+          - type: 'statistic'
+            entity: 'sensor.pellet_bags_used'
+            name: 'This week'
+            stat_type: 'change'
+            period:
+              calendar:
+                period: 'week'
+            grid_options:
+              columns: 3
+          - type: 'statistic'
+            entity: 'sensor.pellet_bags_used'
+            name: 'This month'
+            stat_type: 'change'
+            period:
+              calendar:
+                period: 'month'
+            grid_options:
+              columns: 3
+          - type: 'statistics-graph'
+            title: 'Pellet bags per day'
+            entities:
+              - entity: 'sensor.pellet_bags_used'
+                name: 'Bags'
+            chart_type: 'bar'
+            period: 'day'
+            stat_types:
+              - 'change'
+            days_to_show: 30
+            grid_options:
+              columns: 'full'
+          - type: 'statistics-graph'
+            title: 'Pellet bags per week'
+            entities:
+              - entity: 'sensor.pellet_bags_used'
+                name: 'Bags'
+            chart_type: 'bar'
+            period: 'week'
+            stat_types:
+              - 'change'
+            days_to_show: 180
+            grid_options:
+              columns: 'full'
+      - type: 'grid'
+        column_span: 3
+        cards:
+          - type: 'heading'
+            heading: 'Last 24 hours'
+            icon: 'mdi:chart-line'
+          - type: 'history-graph'
+            title: 'Room air temperature'
+            hours_to_show: 24
+            grid_options:
+              columns: 'full'
+            entities:
+              - entity: 'sensor.living_room_stove_air_temperature'
+                name: 'Room air'
+          - type: 'history-graph'
+            title: 'Flue gas temperature'
+            hours_to_show: 24
+            grid_options:
+              columns: 'full'
+            entities:
+              - entity: 'sensor.living_room_stove_smoke_temperature'
+                name: 'Flue gas'
+          - type: 'history-graph'
+            title: 'Status and power'
+            hours_to_show: 24
+            grid_options:
+              columns: 'full'
+            entities:
+              - entity: 'sensor.living_room_stove_status'
+                name: 'Status'
+              - entity: 'sensor.living_room_stove_real_power'
+                name: 'Actual power'

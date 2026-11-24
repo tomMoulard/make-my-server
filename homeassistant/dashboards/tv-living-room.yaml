@@ -1,0 +1,30 @@
+views:
+  - title: 'Living Room TV'
+    path: 'tv'
+    type: 'sections'
+    max_columns: 2
+    sections:
+      - type: 'grid'
+        cards:
+          - type: 'heading'
+            heading: 'Living Room TV'
+            icon: 'mdi:cast'
+          - type: 'media-control'
+            entity: 'media_player.living_room_tv'
+      - type: 'grid'
+        cards:
+          - type: 'heading'
+            heading: 'Controls'
+            icon: 'mdi:remote'
+          - type: 'tile'
+            entity: 'media_player.living_room_tv'
+            name: 'Playback'
+            features:
+              - type: 'media-player-playback'
+              - type: 'media-player-volume-slider'
+          - type: 'history-graph'
+            title: 'Activity, last 24 hours'
+            hours_to_show: 24
+            entities:
+              - entity: 'media_player.living_room_tv'
+                name: 'TV'

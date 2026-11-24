@@ -1,0 +1,75 @@
+views:
+  - title: 'Electricity'
+    path: 'electricity'
+    type: 'sections'
+    max_columns: 3
+    sections:
+      - type: 'grid'
+        column_span: 3
+        cards:
+          - type: 'heading'
+            heading: 'Last 24 hours'
+            icon: 'mdi:chart-line'
+          - type: 'history-graph'
+            title: 'Apparent power'
+            hours_to_show: 24
+            entities:
+              - entity: 'sensor.lixee_zlinky_tic_apparent_power'
+                name: 'Apparent power'
+            grid_options:
+              columns: 'full'
+          - type: 'history-graph'
+            title: 'Current'
+            hours_to_show: 24
+            entities:
+              - entity: 'sensor.lixee_zlinky_tic_current'
+                name: 'Current'
+            grid_options:
+              columns: 'full'
+      - type: 'grid'
+        cards:
+          - type: 'heading'
+            heading: 'Totals'
+            icon: 'mdi:counter'
+          - type: 'statistic'
+            entity: 'sensor.lixee_zlinky_tic_summation_delivered'
+            name: 'Used today'
+            period:
+              calendar:
+                period: 'day'
+            stat_type: 'change'
+          - type: 'statistic'
+            entity: 'sensor.lixee_zlinky_tic_summation_delivered'
+            name: 'Used this month'
+            period:
+              calendar:
+                period: 'month'
+            stat_type: 'change'
+          - type: 'tile'
+            entity: 'sensor.lixee_zlinky_tic_summation_delivered'
+            name: 'Meter index'
+      - type: 'grid'
+        column_span: 2
+        cards:
+          - type: 'heading'
+            heading: 'Last 30 days'
+            icon: 'mdi:chart-bar'
+          - type: 'statistics-graph'
+            title: 'Daily use'
+            entities:
+              - 'sensor.lixee_zlinky_tic_summation_delivered'
+            stat_types:
+              - 'change'
+            period: 'day'
+            days_to_show: 30
+            chart_type: 'bar'
+            grid_options:
+              columns: 'full'
+      - type: 'grid'
+        column_span: 3
+        cards:
+          - type: 'heading'
+            heading: 'Energy dashboard'
+            icon: 'mdi:lightning-bolt'
+          - type: 'energy-date-selection'
+          - type: 'energy-usage-graph'

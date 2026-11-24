@@ -1,0 +1,43 @@
+# Home Assistant configuration, mounted read-only at /config/configuration.yaml.
+# It is the default configuration that HA writes at its first start, plus the
+# dashboards in ./dashboards.
+
+# Loads default set of integrations. Do not remove.
+default_config: {}
+
+# Load frontend themes from the themes folder
+frontend:
+  themes: !include_dir_merge_named 'themes'
+
+# The container entrypoint creates these files if they do not exist.
+automation: !include 'automations.yaml'
+script: !include 'scripts.yaml'
+scene: !include 'scenes.yaml'
+
+# Dashboards in YAML mode: edit the files in ./dashboards, not the UI.
+lovelace:
+  dashboards:
+    energy-linky:
+      mode: 'yaml'
+      title: 'Electricity'
+      icon: 'mdi:flash'
+      show_in_sidebar: true
+      filename: 'dashboards/energy-linky.yaml'
+    stove-living-room:
+      mode: 'yaml'
+      title: 'Stove'
+      icon: 'mdi:fireplace'
+      show_in_sidebar: true
+      filename: 'dashboards/stove-living-room.yaml'
+    tv-living-room:
+      mode: 'yaml'
+      title: 'Living Room TV'
+      icon: 'mdi:cast'
+      show_in_sidebar: true
+      filename: 'dashboards/tv-living-room.yaml'
+    vacuum-dobby:
+      mode: 'yaml'
+      title: 'Dobby'
+      icon: 'mdi:robot-vacuum'
+      show_in_sidebar: true
+      filename: 'dashboards/vacuum-dobby.yaml'

@@ -1,0 +1,91 @@
+views:
+  - title: 'Dobby'
+    path: 'dobby'
+    type: 'sections'
+    max_columns: 3
+    sections:
+      - type: 'grid'
+        cards:
+          - type: 'heading'
+            heading: 'Control'
+            icon: 'mdi:robot-vacuum'
+          - type: 'markdown'
+            title: 'Error'
+            content: |-
+              {%- set dobby = 'vacuum.living_room_dobby' -%}
+              {{ state_attr(dobby, 'error') }}
+              (error code {{ state_attr(dobby, 'error_code') }})
+
+              Since {{ as_timestamp(states[dobby].last_changed)
+                | timestamp_custom('%H:%M') }}.
+            visibility:
+              - condition: 'state'
+                entity: 'vacuum.living_room_dobby'
+                state: 'error'
+            grid_options:
+              columns: 'full'
+          - type: 'tile'
+            entity: 'vacuum.living_room_dobby'
+            name: 'Dobby'
+            grid_options:
+              columns: 'full'
+            features:
+              - type: 'vacuum-commands'
+                commands:
+                  - 'start_pause'
+                  - 'stop'
+                  - 'return_home'
+                  - 'locate'
+            state_content:
+              - 'state'
+              - 'status'
+              - 'error'
+          - type: 'tile'
+            entity: 'sensor.living_room_dobby_battery'
+            name: 'Battery'
+          - type: 'tile'
+            entity: 'binary_sensor.living_room_dobby_charging'
+            name: 'Charging'
+      - type: 'grid'
+        column_span: 2
+        cards:
+          - type: 'heading'
+            heading: 'Last 24 hours'
+            icon: 'mdi:chart-line'
+          - type: 'history-graph'
+            title: 'Battery'
+            hours_to_show: 24
+            entities:
+              - entity: 'sensor.living_room_dobby_battery'
+                name: 'Battery'
+            grid_options:
+              columns: 'full'
+          - type: 'history-graph'
+            title: 'Activity'
+            hours_to_show: 24
+            entities:
+              - entity: 'vacuum.living_room_dobby'
+                name: 'Dobby'
+            grid_options:
+              columns: 'full'
+      - type: 'grid'
+        column_span: 3
+        cards:
+          - type: 'heading'
+            heading: 'Missions'
+            icon: 'mdi:counter'
+          - type: 'tile'
+            entity: 'sensor.living_room_dobby_total_missions'
+            name: 'Total'
+          - type: 'tile'
+            entity: 'sensor.living_room_dobby_successful_missions'
+            name: 'Successful'
+          - type: 'tile'
+            entity: 'sensor.living_room_dobby_failed_missions'
+            name: 'Failed'
+          - type: 'tile'
+            entity: 'sensor.living_room_dobby_cancelled_missions'
+            name: 'Cancelled'
+          - type: 'tile'
+            entity: 'sensor.living_room_dobby_total_cleaning_time'
+            name: 'Total cleaning time'

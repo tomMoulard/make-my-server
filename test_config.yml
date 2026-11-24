@@ -426,6 +426,13 @@ services:
     - /dev/null:/dev/ttyACM0
     dns:
     - 1.1.1.1
+    entrypoint:
+    - sh
+    - -c
+    - |
+      [ -e /config/automations.yaml ] || echo '[]' > /config/automations.yaml
+      touch /config/scripts.yaml /config/scenes.yaml
+      exec /init
     environment:
       GUID: "1000"
       PUID: "1000"
@@ -447,6 +454,18 @@ services:
     - type: bind
       source: /home/runner/work/make-my-server/make-my-server/homeassistant/config
       target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/homeassistant/configuration.yaml
+      target: /config/configuration.yaml
+      read_only: true
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/homeassistant/dashboards
+      target: /config/dashboards
+      read_only: true
       bind:
         create_host_path: true
     - type: bind

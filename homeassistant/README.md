@@ -13,15 +13,19 @@ using the `Authorization` header for anything else than HA.
 
 ## configuration
 
+HA reads `configuration.yaml` from this directory. The container mounts it
+read-only at `/config/configuration.yaml`, so you edit it here, not in
+`config/`. After a change, restart HA: `docker compose restart homeassistant`.
+
 To enable [prometheus metrics](https://www.home-assistant.io/integrations/prometheus/),
-add the following to your `configuration.yaml`:
+add the following to `configuration.yaml`:
 
 ```yaml
 prometheus:
 ```
 
 You can also [configure basic informations](https://www.home-assistant.io/docs/configuration/basic/)
-about your home assistant instance by setting the `homeassistant` key in your
+about your home assistant instance by setting the `homeassistant` key in
 `configuration.yaml`. It is the recommended way to configure your instance as
 is is not possible to secure the instance with traefik's basic auth.
 
@@ -81,3 +85,18 @@ the LAN. Add them by IP address:
 
 - Google Cast: enter the device IP addresses as known hosts.
 - iRobot Roomba: enter only the IP address as the host, without `http://`.
+
+## Dashboards
+
+The dashboards are YAML files in `dashboards/`. The container mounts this
+directory read-only at `/config/dashboards`, and `configuration.yaml` lists
+each dashboard under `lovelace.dashboards`. A new HA service shows them at its
+first start.
+
+You cannot edit these dashboards in the HA UI. To change a dashboard, edit its
+file and reload the page in your browser. To add a dashboard, add its file
+and an entry in `configuration.yaml`, then restart HA. Each dashboard key must
+contain a hyphen, for example `stove-living-room`.
+
+The dashboards use the entity IDs of this installation. In a new installation,
+a card shows a warning until a device with the same entity ID exists.
