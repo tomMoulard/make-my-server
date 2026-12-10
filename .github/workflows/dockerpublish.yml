@@ -96,6 +96,11 @@ jobs:
     with:
       sus: 'touch streama/streama.mv.db streama/streama.trace.db'
       service_name: 'streama'
+  Health-checks-syncthing:
+    uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
+    with:
+      service_name: 'syncthing'
+      timeout-minutes: 5
   Health-checks-traefik:
     uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
     with:

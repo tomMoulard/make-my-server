@@ -2034,6 +2034,45 @@ services:
       target: /data
       bind:
         create_host_path: true
+  syncthing:
+    environment:
+      PGID: "1000"
+      PUID: "1000"
+      TZ: Europe/Paris
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - 127.0.0.1:8384/rest/noauth/health
+    image: syncthing/syncthing:2.2.0
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.syncthing.middlewares: basic_auth@docker
+      traefik.http.routers.syncthing.rule: Host(`syncthing.localhost`)
+      traefik.http.services.syncthing.loadbalancer.server.port: "8384"
+    networks:
+      srv: null
+    ports:
+    - mode: ingress
+      target: 22000
+      published: "22000"
+      protocol: tcp
+    - mode: ingress
+      target: 22000
+      published: "22000"
+      protocol: udp
+    - mode: ingress
+      target: 21027
+      published: "21027"
+      protocol: udp
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/syncthing/data
+      target: /var/syncthing
+      bind:
+        create_host_path: true
   theia:
     image: theiaide/theia
     init: true
