@@ -588,6 +588,116 @@ services:
       target: /media
       bind:
         create_host_path: true
+  jitsi-jicofo:
+    depends_on:
+      jitsi-prosody:
+        condition: service_started
+        required: true
+    environment:
+      AUTH_TYPE: internal
+      ENABLE_AUTH: "1"
+      JICOFO_AUTH_PASSWORD: CHANGE_ME
+      TZ: Europe/Paris
+    image: jitsi/jicofo:stable
+    labels:
+      traefik.enable: "false"
+    networks:
+      srv: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/jitsi/jicofo
+      target: /config
+      bind:
+        create_host_path: true
+  jitsi-jvb:
+    depends_on:
+      jitsi-prosody:
+        condition: service_started
+        required: true
+    environment:
+      JVB_ADVERTISE_IPS: ""
+      JVB_AUTH_PASSWORD: CHANGE_ME
+      JVB_PORT: "10000"
+      JVB_WS_SERVER_ID: jitsi-jvb
+      PUBLIC_URL: https://meet.localhost
+      TZ: Europe/Paris
+    image: jitsi/jvb:stable
+    labels:
+      traefik.enable: "false"
+    networks:
+      srv: null
+    ports:
+    - mode: ingress
+      target: 10000
+      published: "10000"
+      protocol: udp
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/jitsi/jvb
+      target: /config
+      bind:
+        create_host_path: true
+  jitsi-prosody:
+    environment:
+      AUTH_TYPE: internal
+      ENABLE_AUTH: "1"
+      ENABLE_GUESTS: "1"
+      JICOFO_AUTH_PASSWORD: CHANGE_ME
+      JVB_AUTH_PASSWORD: CHANGE_ME
+      PUBLIC_URL: https://meet.localhost
+      TZ: Europe/Paris
+    image: jitsi/prosody:stable
+    labels:
+      traefik.enable: "false"
+    networks:
+      srv:
+        aliases:
+        - xmpp.meet.jitsi
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/jitsi/prosody/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/jitsi/prosody/prosody-plugins-custom
+      target: /prosody-plugins-custom
+      bind:
+        create_host_path: true
+  jitsi-web:
+    depends_on:
+      jitsi-jvb:
+        condition: service_started
+        required: true
+      jitsi-prosody:
+        condition: service_started
+        required: true
+    environment:
+      AUTH_TYPE: internal
+      DISABLE_HTTPS: "1"
+      ENABLE_AUTH: "1"
+      ENABLE_GUESTS: "1"
+      ENABLE_HTTP_REDIRECT: "0"
+      ENABLE_LETSENCRYPT: "0"
+      PUBLIC_URL: https://meet.localhost
+      TZ: Europe/Paris
+    image: jitsi/web:stable
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.jitsi.rule: Host(`meet.localhost`)
+      traefik.http.services.jitsi.loadbalancer.server.port: "80"
+    networks:
+      srv: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/jitsi/web/config
+      target: /config
+      bind:
+        create_host_path: true
   jupyter:
     command:
     - jupyter

@@ -15,6 +15,7 @@ include:
   - path: 'hugo/docker-compose.hugo.yml'
   - path: 'jackett/docker-compose.jackett.yml'
   - path: 'jellyfin/docker-compose.jellyfin.yml'
+  - path: 'jitsi/docker-compose.jitsi.yml'
   - path: 'jupyter/docker-compose.jupyter.yml'
   - path: 'kavita/docker-compose.kavita.yml'
   - path: 'kikoushou/docker-compose.kikoushou.yml'
