@@ -239,6 +239,71 @@ services:
       target: /var/lib/postgresql/data
       bind:
         create_host_path: true
+  easyappointments:
+    depends_on:
+      easyappointments-db:
+        condition: service_started
+        required: true
+    environment:
+      BASE_URL: https://easyappointments.localhost
+      DB_HOST: easyappointments-db
+      DB_NAME: easyappointments
+      DB_PASSWORD: easyappointments
+      DB_USERNAME: easyappointments
+      DEBUG_MODE: "FALSE"
+      LANGUAGE: english
+      MAIL_FROM_ADDRESS: ""
+      MAIL_FROM_NAME: Easy!Appointments
+      MAIL_PROTOCOL: mail
+      MAIL_SMTP_AUTH: "0"
+      MAIL_SMTP_CRYPTO: tls
+      MAIL_SMTP_HOST: ""
+      MAIL_SMTP_PASS: ""
+      MAIL_SMTP_PORT: "587"
+      MAIL_SMTP_USER: ""
+      TZ: Europe/Paris
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fs
+      - -o
+      - /dev/null
+      - http://127.0.0.1/
+    image: alextselegidis/easyappointments:1.5.2
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.easyappointments.rule: Host(`easyappointments.localhost`)
+      traefik.http.services.easyappointments.loadbalancer.server.port: "80"
+    networks:
+      easyappointments-internal: null
+      srv: null
+    restart: always
+  easyappointments-db:
+    environment:
+      MARIADB_DATABASE: easyappointments
+      MARIADB_PASSWORD: easyappointments
+      MARIADB_ROOT_PASSWORD: pass
+      MARIADB_USER: easyappointments
+      TZ: Europe/Paris
+    healthcheck:
+      test:
+      - CMD
+      - healthcheck.sh
+      - --connect
+      - --innodb_initialized
+    image: mariadb:11.4
+    labels:
+      traefik.enable: "false"
+    networks:
+      easyappointments-internal: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/easyappointments/db
+      target: /var/lib/mysql
+      bind:
+        create_host_path: true
   elasticsearch:
     environment:
       ES_JAVA_OPTS: -Xms512m -Xmx512m
@@ -2589,6 +2654,8 @@ networks:
     name: make-my-server_codi-internal
   default:
     name: make-my-server_default
+  easyappointments-internal:
+    name: make-my-server_easyappointments-internal
   framadate-internal:
     name: make-my-server_framadate-internal
   hits-internal:

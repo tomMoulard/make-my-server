@@ -6,6 +6,7 @@ include:
   - path: 'bitwarden/docker-compose.bitwarden.yml'
   - path: 'ciao/docker-compose.ciao.yml'
   - path: 'codimd/docker-compose.codimd.yml'
+  - path: 'easyappointments/docker-compose.easyappointments.yml'
   - path: 'elk/docker-compose.elk.yml'
   - path: 'factorio/docker-compose.factorio.yml'
   - path: 'framadate/docker-compose.framadate.yml'
