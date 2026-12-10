@@ -27,6 +27,11 @@ jobs:
     with:
       service_name: 'codimd'
       timeout-minutes: 5
+  Health-checks-frigate:
+    uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
+    with:
+      service_name: 'frigate'
+      timeout-minutes: 5
   # Health-checks-grafana:
   #   uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
   #   with:

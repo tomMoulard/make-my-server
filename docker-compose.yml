@@ -8,6 +8,7 @@ include:
   - path: 'elk/docker-compose.elk.yml'
   - path: 'factorio/docker-compose.factorio.yml'
   - path: 'framadate/docker-compose.framadate.yml'
+  - path: 'frigate/docker-compose.frigate.yml'
   - path: 'gitlab/docker-compose.gitlab.yml'
   - path: 'grafana/docker-compose.grafana.yml'
   - path: 'hits/docker-compose.hits.yml'

@@ -1,0 +1,40 @@
+services:
+  frigate:
+    image: 'ghcr.io/blakeblackshear/frigate:${FRIGATE_IMAGE_VERSION:-stable}'
+    # Add a Coral or a GPU here to speed up object detection, e.g.:
+    # devices:
+    #   - '/dev/bus/usb:/dev/bus/usb' # USB Coral
+    #   - '/dev/dri/renderD128:/dev/dri/renderD128' # Intel or AMD GPU
+    environment:
+      # Frigate replaces {FRIGATE_RTSP_PASSWORD} in config.yml with this value.
+      FRIGATE_RTSP_PASSWORD: '${FRIGATE_RTSP_PASSWORD:-}'
+      TZ: '${TZ:-Europe/Paris}'
+    # Port 5000 is the internal API. It has no authentication, so it is only
+    # used for the health check and is never routed.
+    healthcheck:
+      test: ['CMD', 'curl', '--fail', 'http://127.0.0.1:5000/api/version']
+    labels:
+      traefik.enable: true
+      traefik.http.routers.frigate.rule: 'Host(`frigate.${SITE:-localhost}`)'
+      # Port 8971 asks for a login. Frigate serves it over TLS with a
+      # self-signed certificate, which the frigate@file transport accepts.
+      traefik.http.services.frigate.loadbalancer.server.port: 8971
+      traefik.http.services.frigate.loadbalancer.server.scheme: 'https'
+      traefik.http.services.frigate.loadbalancer.serverstransport: 'frigate@file'
+    networks:
+      - 'srv'
+    # WebRTC live view sends video straight to the browser on this port. The
+    # RTSP restream port (8554) has no authentication and stays closed.
+    ports:
+      - '${FRIGATE_WEBRTC_PORT:-8555}:8555/tcp'
+      - '${FRIGATE_WEBRTC_PORT:-8555}:8555/udp'
+    restart: 'always'
+    # The detector processes share frames through /dev/shm.
+    shm_size: '${FRIGATE_SHM_SIZE:-512mb}'
+    # Recording segments are cached in memory before they go to disk.
+    tmpfs:
+      - '/tmp/cache:size=1g'
+    volumes:
+      - './config:/config'
+      - './media:/media/frigate'
+      - '/etc/localtime:/etc/localtime:ro'

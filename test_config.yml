@@ -308,6 +308,55 @@ services:
       target: /var/lib/mysql
       bind:
         create_host_path: true
+  frigate:
+    environment:
+      FRIGATE_RTSP_PASSWORD: ""
+      TZ: Europe/Paris
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - --fail
+      - http://127.0.0.1:5000/api/version
+    image: ghcr.io/blakeblackshear/frigate:stable
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.frigate.rule: Host(`frigate.localhost`)
+      traefik.http.services.frigate.loadbalancer.server.port: "8971"
+      traefik.http.services.frigate.loadbalancer.server.scheme: https
+      traefik.http.services.frigate.loadbalancer.serverstransport: frigate@file
+    networks:
+      srv: null
+    ports:
+    - mode: ingress
+      target: 8555
+      published: "8555"
+      protocol: tcp
+    - mode: ingress
+      target: 8555
+      published: "8555"
+      protocol: udp
+    restart: always
+    shm_size: "536870912"
+    tmpfs:
+    - /tmp/cache:size=1g
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/frigate/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/frigate/media
+      target: /media/frigate
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /etc/localtime
+      target: /etc/localtime
+      read_only: true
+      bind:
+        create_host_path: true
   gitlab:
     environment:
       GITLAB_OMNIBUS_CONFIG: |
