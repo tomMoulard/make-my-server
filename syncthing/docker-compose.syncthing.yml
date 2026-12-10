@@ -1,0 +1,27 @@
+services:
+  syncthing:
+    image: 'syncthing/syncthing:${SYNCTHING_IMAGE_VERSION:-2.2.0}'
+    environment:
+      PGID: '${SYNCTHING_GPID:-1000}'
+      PUID: '${SYNCTHING_PUID:-1000}'
+      TZ: '${TZ:-Europe/Paris}'
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', '127.0.0.1:8384/rest/noauth/health']
+    labels:
+      traefik.enable: true
+      # The web interface has no password until you set one in its settings.
+      traefik.http.routers.syncthing.middlewares: 'basic_auth@docker'
+      traefik.http.routers.syncthing.rule: 'Host(`syncthing.${SITE:-localhost}`)'
+      traefik.http.services.syncthing.loadbalancer.server.port: 8384
+    networks:
+      - 'srv'
+    # Devices sync over TCP and QUIC on 22000. Local discovery uses UDP 21027.
+    ports:
+      - '${SYNCTHING_PORT:-22000}:22000/tcp'
+      - '${SYNCTHING_PORT:-22000}:22000/udp'
+      - '${SYNCTHING_DISCOVERY_PORT:-21027}:21027/udp'
+    restart: 'always'
+    volumes:
+      # The home folder holds the configuration, the database and the
+      # default "Sync" folder.
+      - './data:/var/syncthing'

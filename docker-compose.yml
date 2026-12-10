@@ -41,6 +41,7 @@ include:
   - path: 'sonarr/docker-compose.sonarr.yml'
   - path: 'stirling-pdf/docker-compose.stirling-pdf.yml'
   - path: 'streama/docker-compose.streama.yml'
+  - path: 'syncthing/docker-compose.syncthing.yml'
   - path: 'theia/docker-compose.theia.yml'
   - path: 'tor-relay/docker-compose.tor-relay.yml'
   - path: 'traefik/docker-compose.traefik.yml'
