@@ -1,0 +1,28 @@
+services:
+  stirling-pdf:
+    image: 'stirlingtools/stirling-pdf:${STIRLING_PDF_IMAGE_VERSION:-latest}'
+    environment:
+      PGID: '${STIRLING_PDF_PGID:-1000}'
+      PUID: '${STIRLING_PDF_PUID:-1000}'
+      # The application has its own login, so Traefik needs no basic auth.
+      # With login on, the API also requires an API key.
+      SECURITY_ENABLELOGIN: 'true'
+      SECURITY_INITIALLOGIN_PASSWORD: '${STIRLING_PDF_ADMIN_PASSWORD:-CHANGE_ME}'
+      SECURITY_INITIALLOGIN_USERNAME: '${STIRLING_PDF_ADMIN_USERNAME:-admin}'
+      TZ: '${TZ:-Europe/Paris}'
+    healthcheck:
+      test: ['CMD', 'curl', '-fs', 'localhost:8080/api/v1/info/status']
+      start_period: '2m'
+    labels:
+      traefik.enable: true
+      traefik.http.routers.stirling-pdf.rule: 'Host(`pdf.${SITE:-localhost}`)'
+      traefik.http.services.stirling-pdf.loadbalancer.server.port: 8080
+    networks:
+      - 'srv'
+    restart: 'always'
+    volumes:
+      - './configs:/configs'
+      - './customFiles:/customFiles'
+      - './logs:/logs'
+      - './pipeline:/pipeline'
+      - './storage:/storage'
