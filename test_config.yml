@@ -1237,6 +1237,64 @@ services:
       target: /app/data
       bind:
         create_host_path: true
+  metabase:
+    depends_on:
+      metabase-db:
+        condition: service_healthy
+        required: true
+    environment:
+      JAVA_TIMEZONE: Europe/Paris
+      MB_DB_DBNAME: metabase
+      MB_DB_HOST: metabase-db
+      MB_DB_PASS: metabase
+      MB_DB_PORT: "5432"
+      MB_DB_TYPE: postgres
+      MB_DB_USER: metabase
+      MB_ENCRYPTION_SECRET_KEY: ""
+      MB_SITE_URL: https://metabase.localhost/
+      TZ: Europe/Paris
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - --fail
+      - -s
+      - localhost:3000/api/health
+      start_period: 3m0s
+    image: metabase/metabase:v0.65.x
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.metabase.rule: Host(`metabase.localhost`)
+      traefik.http.services.metabase.loadbalancer.server.port: "3000"
+    networks:
+      metabase-internal: null
+      srv: null
+    restart: always
+  metabase-db:
+    environment:
+      POSTGRES_DB: metabase
+      POSTGRES_PASSWORD: metabase
+      POSTGRES_USER: metabase
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -U
+      - metabase
+      - -d
+      - metabase
+    image: postgres:16-alpine
+    labels:
+      traefik.enable: "false"
+    networks:
+      metabase-internal: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/metabase/db
+      target: /var/lib/postgresql/data
+      bind:
+        create_host_path: true
   minecraft:
     environment:
       EULA: "true"
@@ -2678,6 +2736,8 @@ networks:
     name: make-my-server_hits-internal
   mastodon-internal:
     name: make-my-server_mastodon-internal
+  metabase-internal:
+    name: make-my-server_metabase-internal
   n8n-internal:
     name: make-my-server_n8n-internal
   nextcloud-internal:
