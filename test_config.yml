@@ -1,5 +1,30 @@
 name: make-my-server
 services:
+  actual:
+    environment:
+      ACTUAL_LOGIN_METHOD: password
+      ACTUAL_UPLOAD_FILE_SIZE_LIMIT_MB: "20"
+      ACTUAL_UPLOAD_FILE_SYNC_SIZE_LIMIT_MB: "20"
+      TZ: Europe/Paris
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - /app/scripts/health-check.js
+    image: actualbudget/actual-server:latest
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.actual.rule: Host(`actual.localhost`)
+      traefik.http.services.actual.loadbalancer.server.port: "5006"
+    networks:
+      srv: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/actual/data
+      target: /data
+      bind:
+        create_host_path: true
   alertmanager:
     healthcheck:
       test:
