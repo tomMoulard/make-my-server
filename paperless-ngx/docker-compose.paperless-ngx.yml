@@ -1,0 +1,77 @@
+networks:
+  paperless-ngx-internal: {}
+
+services:
+  paperless-ngx:
+    image: 'ghcr.io/paperless-ngx/paperless-ngx:${PAPERLESS_NGX_IMAGE_VERSION:-latest}'
+    depends_on:
+      paperless-ngx-db:
+        condition: 'service_healthy'
+      paperless-ngx-redis:
+        condition: 'service_healthy'
+    environment:
+      # https://docs.paperless-ngx.com/configuration/
+      PAPERLESS_ADMIN_PASSWORD: '${PAPERLESS_NGX_ADMIN_PASSWORD:-}'
+      PAPERLESS_ADMIN_USER: '${PAPERLESS_NGX_ADMIN_USER:-}'
+      PAPERLESS_DBHOST: 'paperless-ngx-db'
+      PAPERLESS_DBNAME: '${PAPERLESS_NGX_POSTGRES_DATABASE:-paperless}'
+      PAPERLESS_DBPASS: '${PAPERLESS_NGX_POSTGRES_PASSWORD:-paperless}'
+      PAPERLESS_DBUSER: '${PAPERLESS_NGX_POSTGRES_USER:-paperless}'
+      PAPERLESS_OCR_LANGUAGE: '${PAPERLESS_NGX_OCR_LANGUAGE:-eng}'
+      PAPERLESS_REDIS: 'redis://paperless-ngx-redis:6379'
+      PAPERLESS_SECRET_KEY: '${PAPERLESS_NGX_SECRET_KEY:-CHANGE_ME}'
+      PAPERLESS_TIME_ZONE: '${TZ:-Europe/Paris}'
+      # Paperless trusts this origin for CSRF and adds its host to the
+      # allowed hosts.
+      PAPERLESS_URL: 'https://paperless.${SITE:-localhost}'
+      USERMAP_GID: '${PAPERLESS_NGX_GPID:-1000}'
+      USERMAP_UID: '${PAPERLESS_NGX_PUID:-1000}'
+    healthcheck:
+      test: ['CMD',
+             'curl', '-fs', '-S', '--max-time', '2', 'http://localhost:8000']
+      # The first start applies the database migrations, which takes minutes.
+      start_period: '5m'
+    labels:
+      traefik.enable: true
+      traefik.http.routers.paperless-ngx.rule: 'Host(`paperless.${SITE:-localhost}`)'
+      traefik.http.services.paperless-ngx.loadbalancer.server.port: 8000
+    networks:
+      - 'paperless-ngx-internal'
+      - 'srv'
+    restart: 'always'
+    volumes:
+      - './consume:/usr/src/paperless/consume'
+      - './data:/usr/src/paperless/data'
+      - './export:/usr/src/paperless/export'
+      - './media:/usr/src/paperless/media'
+
+  paperless-ngx-db:
+    # Pin the major version: a new major needs a dump and a restore.
+    image: 'postgres:${PAPERLESS_NGX_POSTGRES_IMAGE_VERSION:-17}'
+    environment:
+      POSTGRES_DB: '${PAPERLESS_NGX_POSTGRES_DATABASE:-paperless}'
+      POSTGRES_PASSWORD: '${PAPERLESS_NGX_POSTGRES_PASSWORD:-paperless}'
+      POSTGRES_USER: '${PAPERLESS_NGX_POSTGRES_USER:-paperless}'
+    healthcheck:
+      test: ['CMD',
+             'pg_isready', '-U', '${PAPERLESS_NGX_POSTGRES_USER:-paperless}',
+             '-d', '${PAPERLESS_NGX_POSTGRES_DATABASE:-paperless}']
+    labels:
+      traefik.enable: false
+    networks:
+      - 'paperless-ngx-internal'
+    restart: 'always'
+    volumes:
+      - './db:/var/lib/postgresql/data'
+
+  paperless-ngx-redis:
+    image: 'redis:${PAPERLESS_NGX_REDIS_IMAGE_VERSION:-8}'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+    labels:
+      traefik.enable: false
+    networks:
+      - 'paperless-ngx-internal'
+    restart: 'always'
+    volumes:
+      - './redis:/data'
