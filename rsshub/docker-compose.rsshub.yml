@@ -1,0 +1,34 @@
+services:
+  rsshub:
+    image: 'diygod/rsshub:${RSSHUB_IMAGE_VERSION:-latest}'
+    depends_on:
+      - 'rsshub-redis'
+    environment:
+      CACHE_EXPIRE: '${RSSHUB_CACHE_EXPIRE:-300}'
+      CACHE_TYPE: 'redis'
+      NODE_ENV: 'production'
+      REDIS_URL: 'redis://rsshub-redis:6379/'
+      TZ: '${TZ:-Europe/Paris}'
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:1200/healthz']
+    labels:
+      traefik.enable: true
+      # RSSHub has no login of its own.
+      traefik.http.routers.rsshub.middlewares: 'basic_auth@docker'
+      traefik.http.routers.rsshub.rule: 'Host(`rsshub.${SITE:-localhost}`)'
+      traefik.http.services.rsshub.loadbalancer.server.port: 1200
+    networks:
+      - 'srv'
+    restart: 'always'
+
+  rsshub-redis:
+    image: 'redis:${RSSHUB_REDIS_IMAGE_VERSION:-alpine}'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+    labels:
+      traefik.enable: false
+    networks:
+      - 'srv'
+    restart: 'always'
+    volumes:
+      - './redis:/data'
