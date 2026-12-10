@@ -1,0 +1,55 @@
+networks:
+  easyappointments-internal: {}
+
+services:
+  easyappointments:
+    image: 'alextselegidis/easyappointments:${EASYAPPOINTMENTS_IMAGE_VERSION:-1.5.2}'
+    depends_on:
+      - 'easyappointments-db'
+    environment:
+      # https://github.com/alextselegidis/easyappointments/blob/main/docker-entrypoint.sh
+      BASE_URL: 'https://easyappointments.${SITE:-localhost}'
+      DB_HOST: 'easyappointments-db'
+      DB_NAME: '${EASYAPPOINTMENTS_MYSQL_DATABASE:-easyappointments}'
+      DB_PASSWORD: '${EASYAPPOINTMENTS_MYSQL_PASSWORD:-easyappointments}'
+      DB_USERNAME: '${EASYAPPOINTMENTS_MYSQL_USER:-easyappointments}'
+      DEBUG_MODE: 'FALSE'
+      LANGUAGE: '${EASYAPPOINTMENTS_LANGUAGE:-english}'
+      MAIL_FROM_ADDRESS: '${EASYAPPOINTMENTS_MAIL_FROM_ADDRESS:-}'
+      MAIL_FROM_NAME: '${EASYAPPOINTMENTS_MAIL_FROM_NAME:-Easy!Appointments}'
+      MAIL_PROTOCOL: '${EASYAPPOINTMENTS_MAIL_PROTOCOL:-mail}'
+      MAIL_SMTP_AUTH: '${EASYAPPOINTMENTS_MAIL_SMTP_AUTH:-0}'
+      MAIL_SMTP_CRYPTO: '${EASYAPPOINTMENTS_MAIL_SMTP_CRYPTO:-tls}'
+      MAIL_SMTP_HOST: '${EASYAPPOINTMENTS_MAIL_SMTP_HOST:-}'
+      MAIL_SMTP_PASS: '${EASYAPPOINTMENTS_MAIL_SMTP_PASS:-}'
+      MAIL_SMTP_PORT: '${EASYAPPOINTMENTS_MAIL_SMTP_PORT:-587}'
+      MAIL_SMTP_USER: '${EASYAPPOINTMENTS_MAIL_SMTP_USER:-}'
+      TZ: '${TZ:-Europe/Paris}'
+    healthcheck:
+      test: ['CMD', 'curl', '-fs', '-o', '/dev/null', 'http://127.0.0.1/']
+    labels:
+      traefik.enable: true
+      traefik.http.routers.easyappointments.rule: 'Host(`easyappointments.${SITE:-localhost}`)'
+      traefik.http.services.easyappointments.loadbalancer.server.port: 80
+    networks:
+      - 'srv'
+      - 'easyappointments-internal'
+    restart: 'always'
+
+  easyappointments-db:
+    image: 'mariadb:${EASYAPPOINTMENTS_MARIADB_IMAGE_VERSION:-11.4}'
+    environment:
+      MARIADB_DATABASE: '${EASYAPPOINTMENTS_MYSQL_DATABASE:-easyappointments}'
+      MARIADB_PASSWORD: '${EASYAPPOINTMENTS_MYSQL_PASSWORD:-easyappointments}'
+      MARIADB_ROOT_PASSWORD: '${EASYAPPOINTMENTS_MYSQL_ROOT_PASSWORD:-pass}'
+      MARIADB_USER: '${EASYAPPOINTMENTS_MYSQL_USER:-easyappointments}'
+      TZ: '${TZ:-Europe/Paris}'
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+    labels:
+      traefik.enable: false
+    networks:
+      - 'easyappointments-internal'
+    restart: 'always'
+    volumes:
+      - './db:/var/lib/mysql'
