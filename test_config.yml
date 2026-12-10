@@ -1779,6 +1779,60 @@ services:
     networks:
       srv: null
     restart: always
+  ollama:
+    environment:
+      OLLAMA_KEEP_ALIVE: 5m
+      TZ: Europe/Paris
+    healthcheck:
+      test:
+      - CMD
+      - ollama
+      - list
+    image: ollama/ollama:latest
+    labels:
+      traefik.enable: "false"
+    networks:
+      srv: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/ollama/models
+      target: /root/.ollama
+      bind:
+        create_host_path: true
+  ollama-webui:
+    depends_on:
+      ollama:
+        condition: service_started
+        required: true
+    environment:
+      ENABLE_SIGNUP: "false"
+      OLLAMA_BASE_URL: http://ollama:11434
+      TZ: Europe/Paris
+      WEBUI_SECRET_KEY: ""
+      WEBUI_URL: https://chat.localhost
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - --fail
+      - --silent
+      - localhost:8080/health
+      start_period: 5m0s
+    image: ghcr.io/open-webui/open-webui:main
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.ollama-webui.rule: Host(`chat.localhost`)
+      traefik.http.services.ollama-webui.loadbalancer.server.port: "8080"
+    networks:
+      srv: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/ollama/webui
+      target: /app/backend/data
+      bind:
+        create_host_path: true
   paperless-ngx:
     depends_on:
       paperless-ngx-db:

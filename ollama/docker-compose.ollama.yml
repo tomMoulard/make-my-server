@@ -1,0 +1,45 @@
+services:
+  ollama:
+    image: 'ollama/ollama:${OLLAMA_IMAGE_VERSION:-latest}'
+    environment:
+      # Unload a model from memory after this idle time.
+      OLLAMA_KEEP_ALIVE: '${OLLAMA_KEEP_ALIVE:-5m}'
+      TZ: '${TZ:-Europe/Paris}'
+    healthcheck:
+      # The image has no curl or wget. The CLI calls the API.
+      test: ['CMD', 'ollama', 'list']
+    # The Ollama API has no authentication. Only Open WebUI reaches it.
+    labels:
+      traefik.enable: false
+    networks:
+      - 'srv'
+    restart: 'always'
+    volumes:
+      - './models:/root/.ollama'
+
+  ollama-webui:
+    image: 'ghcr.io/open-webui/open-webui:${OLLAMA_WEBUI_IMAGE_VERSION:-main}'
+    depends_on:
+      - 'ollama'
+    environment:
+      # https://docs.openwebui.com/getting-started/env-configuration
+      ENABLE_SIGNUP: '${OLLAMA_WEBUI_ENABLE_SIGNUP:-false}'
+      OLLAMA_BASE_URL: 'http://ollama:11434'
+      TZ: '${TZ:-Europe/Paris}'
+      # Leave empty to let Open WebUI generate a key in its data folder.
+      WEBUI_SECRET_KEY: '${OLLAMA_WEBUI_SECRET_KEY:-}'
+      WEBUI_URL: 'https://chat.${SITE:-localhost}'
+    healthcheck:
+      test: ['CMD', 'curl', '--fail', '--silent', 'localhost:8080/health']
+      # The first start downloads an embedding model.
+      start_period: '5m'
+    # Open WebUI has its own login, so there is no basic_auth middleware.
+    labels:
+      traefik.enable: true
+      traefik.http.routers.ollama-webui.rule: 'Host(`chat.${SITE:-localhost}`)'
+      traefik.http.services.ollama-webui.loadbalancer.server.port: 8080
+    networks:
+      - 'srv'
+    restart: 'always'
+    volumes:
+      - './webui:/app/backend/data'
