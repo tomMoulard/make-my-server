@@ -1,0 +1,67 @@
+networks:
+  discourse-internal: {}
+
+services:
+  discourse:
+    image: 'discourse/discourse:${DISCOURSE_IMAGE_VERSION:-2026.7.7}'
+    depends_on:
+      - 'discourse-postgres'
+      - 'discourse-redis'
+    environment:
+      # https://github.com/discourse/discourse/blob/main/config/discourse_defaults.conf
+      DISCOURSE_DB_HOST: 'discourse-postgres'
+      DISCOURSE_DB_NAME: 'discourse'
+      DISCOURSE_DB_PASSWORD: '${DISCOURSE_POSTGRES_PASSWORD:-CHANGE_ME}'
+      DISCOURSE_DB_USERNAME: 'discourse'
+      # The accounts with these emails become administrators on sign up.
+      DISCOURSE_DEVELOPER_EMAILS: '${DISCOURSE_DEVELOPER_EMAILS:-admin@localhost}'
+      DISCOURSE_HOSTNAME: 'discourse.${SITE:-localhost}'
+      DISCOURSE_REDIS_HOST: 'discourse-redis'
+      DISCOURSE_SMTP_ADDRESS: '${DISCOURSE_SMTP_ADDRESS:-}'
+      DISCOURSE_SMTP_PASSWORD: '${DISCOURSE_SMTP_PASSWORD:-}'
+      DISCOURSE_SMTP_PORT: '${DISCOURSE_SMTP_PORT:-587}'
+      DISCOURSE_SMTP_USER_NAME: '${DISCOURSE_SMTP_USER_NAME:-}'
+    healthcheck:
+      test: ['CMD',
+             'curl', '-fsS', '-o', '/dev/null', 'http://localhost/srv/status']
+      # The first start runs the database migrations and compiles the assets.
+      start_period: '10m'
+    labels:
+      traefik.enable: true
+      traefik.http.routers.discourse.rule: 'Host(`discourse.${SITE:-localhost}`)'
+      traefik.http.services.discourse.loadbalancer.server.port: 80
+    networks:
+      - 'discourse-internal'
+      - 'srv'
+    restart: 'always'
+    volumes:
+      - './shared:/shared'
+
+  discourse-postgres:
+    # The discourse-ai plugin needs the pgvector extension.
+    image: 'pgvector/pgvector:${DISCOURSE_POSTGRES_IMAGE_VERSION:-pg18}'
+    environment:
+      POSTGRES_DB: 'discourse'
+      POSTGRES_PASSWORD: '${DISCOURSE_POSTGRES_PASSWORD:-CHANGE_ME}'
+      POSTGRES_USER: 'discourse'
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'discourse']
+    labels:
+      traefik.enable: false
+    networks:
+      - 'discourse-internal'
+    restart: 'always'
+    volumes:
+      - './postgres:/var/lib/postgresql'
+
+  discourse-redis:
+    image: 'redis:${DISCOURSE_REDIS_IMAGE_VERSION:-7.4-alpine}'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+    labels:
+      traefik.enable: false
+    networks:
+      - 'discourse-internal'
+    restart: 'always'
+    volumes:
+      - './redis:/data'

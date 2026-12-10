@@ -273,6 +273,91 @@ services:
       target: /var/lib/postgresql/data
       bind:
         create_host_path: true
+  discourse:
+    depends_on:
+      discourse-postgres:
+        condition: service_started
+        required: true
+      discourse-redis:
+        condition: service_started
+        required: true
+    environment:
+      DISCOURSE_DB_HOST: discourse-postgres
+      DISCOURSE_DB_NAME: discourse
+      DISCOURSE_DB_PASSWORD: CHANGE_ME
+      DISCOURSE_DB_USERNAME: discourse
+      DISCOURSE_DEVELOPER_EMAILS: admin@localhost
+      DISCOURSE_HOSTNAME: discourse.localhost
+      DISCOURSE_REDIS_HOST: discourse-redis
+      DISCOURSE_SMTP_ADDRESS: ""
+      DISCOURSE_SMTP_PASSWORD: ""
+      DISCOURSE_SMTP_PORT: "587"
+      DISCOURSE_SMTP_USER_NAME: ""
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://localhost/srv/status
+      start_period: 10m0s
+    image: discourse/discourse:2026.7.7
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.discourse.rule: Host(`discourse.localhost`)
+      traefik.http.services.discourse.loadbalancer.server.port: "80"
+    networks:
+      discourse-internal: null
+      srv: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/discourse/shared
+      target: /shared
+      bind:
+        create_host_path: true
+  discourse-postgres:
+    environment:
+      POSTGRES_DB: discourse
+      POSTGRES_PASSWORD: CHANGE_ME
+      POSTGRES_USER: discourse
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -U
+      - discourse
+    image: pgvector/pgvector:pg18
+    labels:
+      traefik.enable: "false"
+    networks:
+      discourse-internal: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/discourse/postgres
+      target: /var/lib/postgresql
+      bind:
+        create_host_path: true
+  discourse-redis:
+    healthcheck:
+      test:
+      - CMD
+      - redis-cli
+      - ping
+    image: redis:7.4-alpine
+    labels:
+      traefik.enable: "false"
+    networks:
+      discourse-internal: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/discourse/redis
+      target: /data
+      bind:
+        create_host_path: true
   easyappointments:
     depends_on:
       easyappointments-db:
@@ -2728,6 +2813,8 @@ networks:
     name: make-my-server_codi-internal
   default:
     name: make-my-server_default
+  discourse-internal:
+    name: make-my-server_discourse-internal
   easyappointments-internal:
     name: make-my-server_easyappointments-internal
   framadate-internal:

@@ -36,6 +36,11 @@ jobs:
     with:
       service_name: 'codimd'
       timeout-minutes: 5
+  Health-checks-discourse:
+    uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
+    with:
+      service_name: 'discourse'
+      timeout-minutes: 15
   Health-checks-easyappointments:
     uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
     with:
