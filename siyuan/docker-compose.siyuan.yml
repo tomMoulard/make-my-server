@@ -1,0 +1,21 @@
+services:
+  siyuan:
+    image: 'b3log/siyuan:${SIYUAN_IMAGE_VERSION:-v3.9.0}'
+    environment:
+      PGID: '${SIYUAN_GPID:-1000}'
+      PUID: '${SIYUAN_PUID:-1000}'
+      # SiYuan asks for this code on every new browser session.
+      SIYUAN_ACCESS_AUTH_CODE: '${SIYUAN_ACCESS_AUTH_CODE:-CHANGE_ME}'
+      TZ: '${TZ:-Europe/Paris}'
+    healthcheck:
+      test: ['CMD',
+             'wget', '-q', '--spider', 'localhost:6806/api/system/version']
+    labels:
+      traefik.enable: true
+      traefik.http.routers.siyuan.rule: 'Host(`siyuan.${SITE:-localhost}`)'
+      traefik.http.services.siyuan.loadbalancer.server.port: 6806
+    networks:
+      - 'srv'
+    restart: 'always'
+    volumes:
+      - './workspace:/siyuan/workspace'

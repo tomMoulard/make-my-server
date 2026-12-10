@@ -1913,6 +1913,33 @@ services:
       target: /data
       bind:
         create_host_path: true
+  siyuan:
+    environment:
+      PGID: "1000"
+      PUID: "1000"
+      SIYUAN_ACCESS_AUTH_CODE: CHANGE_ME
+      TZ: Europe/Paris
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - localhost:6806/api/system/version
+    image: b3log/siyuan:v3.9.0
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.siyuan.rule: Host(`siyuan.localhost`)
+      traefik.http.services.siyuan.loadbalancer.server.port: "6806"
+    networks:
+      srv: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/siyuan/workspace
+      target: /siyuan/workspace
+      bind:
+        create_host_path: true
   sonarr:
     depends_on:
       jackett:
