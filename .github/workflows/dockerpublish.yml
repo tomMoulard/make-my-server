@@ -86,6 +86,10 @@ jobs:
     uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
     with:
       service_name: 'sharelatex'
+  Health-checks-siyuan:
+    uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
+    with:
+      service_name: 'siyuan'
   Health-checks-stirling-pdf:
     uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
     with:

@@ -38,6 +38,7 @@ include:
   - path: 'rtest/docker-compose.rtest.yml'
   - path: 'searxng/docker-compose.searxng.yml'
   - path: 'sharelatex/docker-compose.sharelatex.yml'
+  - path: 'siyuan/docker-compose.siyuan.yml'
   - path: 'sonarr/docker-compose.sonarr.yml'
   - path: 'stirling-pdf/docker-compose.stirling-pdf.yml'
   - path: 'streama/docker-compose.streama.yml'
