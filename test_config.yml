@@ -1721,6 +1721,50 @@ services:
       traefik.enable: "false"
     networks:
       rocketchat-internal: null
+  rsshub:
+    depends_on:
+      rsshub-redis:
+        condition: service_started
+        required: true
+    environment:
+      CACHE_EXPIRE: "300"
+      CACHE_TYPE: redis
+      NODE_ENV: production
+      REDIS_URL: redis://rsshub-redis:6379/
+      TZ: Europe/Paris
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://localhost:1200/healthz
+    image: diygod/rsshub:latest
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.rsshub.middlewares: basic_auth@docker
+      traefik.http.routers.rsshub.rule: Host(`rsshub.localhost`)
+      traefik.http.services.rsshub.loadbalancer.server.port: "1200"
+    networks:
+      srv: null
+    restart: always
+  rsshub-redis:
+    healthcheck:
+      test:
+      - CMD
+      - redis-cli
+      - ping
+    image: redis:alpine
+    labels:
+      traefik.enable: "false"
+    networks:
+      srv: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/rsshub/redis
+      target: /data
+      bind:
+        create_host_path: true
   rtest:
     dns:
     - 1.1.1.1
