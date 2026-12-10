@@ -186,6 +186,40 @@ services:
       target: /app/db/sqlite
       bind:
         create_host_path: true
+  code-server:
+    environment:
+      DEFAULT_WORKSPACE: /config/workspace
+      PGID: "1000"
+      PUID: "1000"
+      TZ: Europe/Paris
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://localhost:8443/healthz
+      start_period: 1m0s
+      start_interval: 5s
+    image: lscr.io/linuxserver/code-server:4.150.0-ls383
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.code-server.middlewares: basic_auth@docker
+      traefik.http.routers.code-server.rule: Host(`code.localhost`)
+      traefik.http.services.code-server.loadbalancer.server.port: "8443"
+    networks:
+      srv: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/code-server/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /home/runner
+      target: /config/workspace
+      bind:
+        create_host_path: true
   codimd:
     depends_on:
       codimd-db:
@@ -2361,24 +2395,6 @@ services:
     - type: bind
       source: /home/runner/work/make-my-server/make-my-server/syncthing/data
       target: /var/syncthing
-      bind:
-        create_host_path: true
-  theia:
-    image: theiaide/theia
-    init: true
-    labels:
-      traefik.enable: "true"
-      traefik.http.routers.theia.middlewares: basic_auth@docker
-      traefik.http.routers.theia.rule: Host(`theia.localhost`)
-      traefik.http.services.theia.loadbalancer.server.port: "3000"
-    networks:
-      srv: null
-    restart: always
-    user: 1000:1000
-    volumes:
-    - type: bind
-      source: /home/runner
-      target: /home/project
       bind:
         create_host_path: true
   tor-relay:
