@@ -1440,6 +1440,111 @@ services:
     networks:
       srv: null
     restart: always
+  paperless-ngx:
+    depends_on:
+      paperless-ngx-db:
+        condition: service_healthy
+        required: true
+      paperless-ngx-redis:
+        condition: service_healthy
+        required: true
+    environment:
+      PAPERLESS_ADMIN_PASSWORD: ""
+      PAPERLESS_ADMIN_USER: ""
+      PAPERLESS_DBHOST: paperless-ngx-db
+      PAPERLESS_DBNAME: paperless
+      PAPERLESS_DBPASS: paperless
+      PAPERLESS_DBUSER: paperless
+      PAPERLESS_OCR_LANGUAGE: eng
+      PAPERLESS_REDIS: redis://paperless-ngx-redis:6379
+      PAPERLESS_SECRET_KEY: CHANGE_ME
+      PAPERLESS_TIME_ZONE: Europe/Paris
+      PAPERLESS_URL: https://paperless.localhost
+      USERMAP_GID: "1000"
+      USERMAP_UID: "1000"
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fs
+      - -S
+      - --max-time
+      - "2"
+      - http://localhost:8000
+      start_period: 5m0s
+    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.paperless-ngx.rule: Host(`paperless.localhost`)
+      traefik.http.services.paperless-ngx.loadbalancer.server.port: "8000"
+    networks:
+      paperless-ngx-internal: null
+      srv: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/paperless-ngx/consume
+      target: /usr/src/paperless/consume
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/paperless-ngx/data
+      target: /usr/src/paperless/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/paperless-ngx/export
+      target: /usr/src/paperless/export
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/paperless-ngx/media
+      target: /usr/src/paperless/media
+      bind:
+        create_host_path: true
+  paperless-ngx-db:
+    environment:
+      POSTGRES_DB: paperless
+      POSTGRES_PASSWORD: paperless
+      POSTGRES_USER: paperless
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -U
+      - paperless
+      - -d
+      - paperless
+    image: postgres:17
+    labels:
+      traefik.enable: "false"
+    networks:
+      paperless-ngx-internal: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/paperless-ngx/db
+      target: /var/lib/postgresql/data
+      bind:
+        create_host_path: true
+  paperless-ngx-redis:
+    healthcheck:
+      test:
+      - CMD
+      - redis-cli
+      - ping
+    image: redis:8
+    labels:
+      traefik.enable: "false"
+    networks:
+      paperless-ngx-internal: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/paperless-ngx/redis
+      target: /data
+      bind:
+        create_host_path: true
   pastebin:
     image: mkodockx/docker-pastebin:latest
     labels:
@@ -2494,6 +2599,8 @@ networks:
     name: make-my-server_n8n-internal
   nextcloud-internal:
     name: make-my-server_nextcloud-internal
+  paperless-ngx-internal:
+    name: make-my-server_paperless-ngx-internal
   rocketchat-internal:
     name: make-my-server_rocketchat-internal
   rtest:
