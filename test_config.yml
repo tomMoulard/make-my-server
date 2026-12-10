@@ -1903,6 +1903,55 @@ services:
       target: /tv
       bind:
         create_host_path: true
+  stirling-pdf:
+    environment:
+      PGID: "1000"
+      PUID: "1000"
+      SECURITY_ENABLELOGIN: "true"
+      SECURITY_INITIALLOGIN_PASSWORD: CHANGE_ME
+      SECURITY_INITIALLOGIN_USERNAME: admin
+      TZ: Europe/Paris
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fs
+      - localhost:8080/api/v1/info/status
+      start_period: 2m0s
+    image: stirlingtools/stirling-pdf:latest
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.stirling-pdf.rule: Host(`pdf.localhost`)
+      traefik.http.services.stirling-pdf.loadbalancer.server.port: "8080"
+    networks:
+      srv: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/stirling-pdf/configs
+      target: /configs
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/stirling-pdf/customFiles
+      target: /customFiles
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/stirling-pdf/logs
+      target: /logs
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/stirling-pdf/pipeline
+      target: /pipeline
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/stirling-pdf/storage
+      target: /storage
+      bind:
+        create_host_path: true
   streama:
     healthcheck:
       test:
