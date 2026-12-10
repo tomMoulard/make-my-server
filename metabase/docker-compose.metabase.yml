@@ -1,0 +1,53 @@
+networks:
+  metabase-internal: {}
+
+services:
+  metabase:
+    image: 'metabase/metabase:${METABASE_IMAGE_VERSION:-v0.65.x}'
+    depends_on:
+      metabase-db:
+        condition: 'service_healthy'
+    environment:
+      # https://www.metabase.com/docs/latest/installation-and-operation/configuring-application-database
+      MB_DB_DBNAME: '${METABASE_POSTGRES_DATABASE:-metabase}'
+      MB_DB_HOST: 'metabase-db'
+      MB_DB_PASS: '${METABASE_POSTGRES_PASSWORD:-metabase}'
+      MB_DB_PORT: 5432
+      MB_DB_TYPE: 'postgres'
+      MB_DB_USER: '${METABASE_POSTGRES_USER:-metabase}'
+      # https://www.metabase.com/docs/latest/configuring-metabase/environment-variables
+      # Encrypts the database connection details that Metabase stores.
+      MB_ENCRYPTION_SECRET_KEY: '${METABASE_ENCRYPTION_SECRET_KEY:-}'
+      MB_SITE_URL: 'https://metabase.${SITE:-localhost}/'
+      JAVA_TIMEZONE: '${TZ:-Europe/Paris}'
+      TZ: '${TZ:-Europe/Paris}'
+    healthcheck:
+      test: ['CMD', 'curl', '--fail', '-s', 'localhost:3000/api/health']
+      # The first start runs the database migrations, which take a while.
+      start_period: '180s'
+    labels:
+      traefik.enable: true
+      traefik.http.routers.metabase.rule: 'Host(`metabase.${SITE:-localhost}`)'
+      traefik.http.services.metabase.loadbalancer.server.port: 3000
+    networks:
+      - 'metabase-internal'
+      - 'srv'
+    restart: 'always'
+
+  metabase-db:
+    image: 'postgres:${METABASE_POSTGRES_IMAGE_VERSION:-16-alpine}'
+    environment:
+      POSTGRES_DB: '${METABASE_POSTGRES_DATABASE:-metabase}'
+      POSTGRES_PASSWORD: '${METABASE_POSTGRES_PASSWORD:-metabase}'
+      POSTGRES_USER: '${METABASE_POSTGRES_USER:-metabase}'
+    healthcheck:
+      test: ['CMD',
+             'pg_isready', '-U', '${METABASE_POSTGRES_USER:-metabase}',
+             '-d', '${METABASE_POSTGRES_DATABASE:-metabase}']
+    labels:
+      traefik.enable: false
+    networks:
+      - 'metabase-internal'
+    restart: 'always'
+    volumes:
+      - './db:/var/lib/postgresql/data'
