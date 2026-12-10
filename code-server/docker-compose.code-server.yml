@@ -1,0 +1,22 @@
+services:
+  code-server:
+    image: 'lscr.io/linuxserver/code-server:${CODE_SERVER_IMAGE_VERSION:-4.150.0-ls383}'
+    environment:
+      DEFAULT_WORKSPACE: '/config/workspace'
+      PGID: '${CODE_SERVER_PGID:-1000}'
+      PUID: '${CODE_SERVER_PUID:-1000}'
+      TZ: '${TZ:-Europe/Paris}'
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:8443/healthz']
+    labels:
+      traefik.enable: true
+      # code-server runs with `--auth none`: Traefik basic auth protects it.
+      traefik.http.routers.code-server.middlewares: 'basic_auth@docker'
+      traefik.http.routers.code-server.rule: 'Host(`code.${SITE:-localhost}`)'
+      traefik.http.services.code-server.loadbalancer.server.port: 8443
+    networks:
+      - 'srv'
+    restart: 'always'
+    volumes:
+      - './config:/config'
+      - '${HOME}:/config/workspace'
