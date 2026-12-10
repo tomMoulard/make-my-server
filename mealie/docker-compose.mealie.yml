@@ -1,0 +1,21 @@
+services:
+  mealie:
+    image: 'ghcr.io/mealie-recipes/mealie:${MEALIE_IMAGE_VERSION:-latest}'
+    environment:
+      # https://docs.mealie.io/documentation/getting-started/installation/backend-config/
+      ALLOW_SIGNUP: '${MEALIE_ALLOW_SIGNUP:-false}'
+      BASE_URL: 'https://mealie.${SITE:-localhost}'
+      PGID: '${MEALIE_GPID:-1000}'
+      PUID: '${MEALIE_PUID:-1000}'
+      TZ: '${TZ:-Europe/Paris}'
+    healthcheck:
+      test: ['CMD', 'curl', '-fs', 'http://127.0.0.1:9000/api/app/about']
+    labels:
+      traefik.enable: true
+      traefik.http.routers.mealie.rule: 'Host(`mealie.${SITE:-localhost}`)'
+      traefik.http.services.mealie.loadbalancer.server.port: 9000
+    networks:
+      - 'srv'
+    restart: 'always'
+    volumes:
+      - './data:/app/data'

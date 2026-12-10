@@ -20,6 +20,7 @@ include:
   - path: 'kavita/docker-compose.kavita.yml'
   - path: 'kikoushou/docker-compose.kikoushou.yml'
   - path: 'mastodon/docker-compose.mastodon.yml'
+  - path: 'mealie/docker-compose.mealie.yml'
   - path: 'minecraft/docker-compose.minecraft-ftb.yml'
   - path: 'minecraft/docker-compose.minecraft.yml'
   - path: 'mumble/docker-compose.mumble.yml'

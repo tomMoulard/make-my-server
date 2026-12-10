@@ -1037,6 +1037,33 @@ services:
       mastodon-internal: null
       srv: null
     restart: always
+  mealie:
+    environment:
+      ALLOW_SIGNUP: "false"
+      BASE_URL: https://mealie.localhost
+      PGID: "1000"
+      PUID: "1000"
+      TZ: Europe/Paris
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fs
+      - http://127.0.0.1:9000/api/app/about
+    image: ghcr.io/mealie-recipes/mealie:latest
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.mealie.rule: Host(`mealie.localhost`)
+      traefik.http.services.mealie.loadbalancer.server.port: "9000"
+    networks:
+      srv: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/mealie/data
+      target: /app/data
+      bind:
+        create_host_path: true
   minecraft:
     environment:
       EULA: "true"
