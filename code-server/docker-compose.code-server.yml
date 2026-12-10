@@ -21,4 +21,6 @@ services:
     restart: 'always'
     volumes:
       - './config:/config'
-      - '${HOME}:/config/workspace'
+      # The image changes the owner of this folder to PUID:PGID. Do not use
+      # a folder that other users need, for example a home directory.
+      - '${CODE_SERVER_WORKSPACE:-./workspace}:/config/workspace'

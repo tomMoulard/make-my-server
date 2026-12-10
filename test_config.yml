@@ -216,7 +216,7 @@ services:
       bind:
         create_host_path: true
     - type: bind
-      source: /home/runner
+      source: /home/runner/work/make-my-server/make-my-server/code-server/workspace
       target: /config/workspace
       bind:
         create_host_path: true
