@@ -1,0 +1,6 @@
+http:
+  serversTransports:
+    # Frigate serves its login port with a self-signed certificate. The
+    # traffic stays on the srv network.
+    frigate:
+      insecureSkipVerify: true
