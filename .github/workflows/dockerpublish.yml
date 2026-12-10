@@ -30,6 +30,7 @@ jobs:
     uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
     with:
       service_name: 'code-server'
+      timeout-minutes: 5
   Health-checks-codimd:
     uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
     with:

@@ -198,6 +198,8 @@ services:
       - curl
       - -fsS
       - http://localhost:8443/healthz
+      start_period: 1m0s
+      start_interval: 5s
     image: lscr.io/linuxserver/code-server:4.150.0-ls383
     labels:
       traefik.enable: "true"

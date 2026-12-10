@@ -8,6 +8,8 @@ services:
       TZ: '${TZ:-Europe/Paris}'
     healthcheck:
       test: ['CMD', 'curl', '-fsS', 'http://localhost:8443/healthz']
+      start_interval: '5s'
+      start_period: '60s'
     labels:
       traefik.enable: true
       # code-server runs with `--auth none`: Traefik basic auth protects it.
