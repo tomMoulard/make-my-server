@@ -22,6 +22,10 @@ jobs:
           path: |
             log.log
             *.patch
+  Health-checks-actual:
+    uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
+    with:
+      service_name: 'actual'
   Health-checks-codimd:
     uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
     with:

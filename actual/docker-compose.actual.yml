@@ -1,0 +1,21 @@
+services:
+  actual:
+    image: 'actualbudget/actual-server:${ACTUAL_IMAGE_VERSION:-latest}'
+    environment:
+      # https://actualbudget.org/docs/config/
+      ACTUAL_LOGIN_METHOD: '${ACTUAL_LOGIN_METHOD:-password}'
+      ACTUAL_UPLOAD_FILE_SIZE_LIMIT_MB: '${ACTUAL_UPLOAD_FILE_SIZE_LIMIT_MB:-20}'
+      ACTUAL_UPLOAD_FILE_SYNC_SIZE_LIMIT_MB: '${ACTUAL_UPLOAD_FILE_SYNC_SIZE_LIMIT_MB:-20}'
+      TZ: '${TZ:-Europe/Paris}'
+    healthcheck:
+      # The image ships this script. It calls the /health endpoint.
+      test: ['CMD', 'node', '/app/scripts/health-check.js']
+    labels:
+      traefik.enable: true
+      traefik.http.routers.actual.rule: 'Host(`actual.${SITE:-localhost}`)'
+      traefik.http.services.actual.loadbalancer.server.port: 5006
+    networks:
+      - 'srv'
+    restart: 'always'
+    volumes:
+      - './data:/data'
