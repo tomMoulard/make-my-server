@@ -1,0 +1,87 @@
+services:
+  jitsi-web:
+    image: 'jitsi/web:${JITSI_IMAGE_VERSION:-stable}'
+    depends_on:
+      - 'jitsi-jvb'
+      - 'jitsi-prosody'
+    environment:
+      AUTH_TYPE: 'internal'
+      # Traefik terminates TLS, so the web container serves plain HTTP.
+      DISABLE_HTTPS: '1'
+      ENABLE_AUTH: '${JITSI_ENABLE_AUTH:-1}'
+      ENABLE_GUESTS: '${JITSI_ENABLE_GUESTS:-1}'
+      ENABLE_HTTP_REDIRECT: '0'
+      ENABLE_LETSENCRYPT: '0'
+      PUBLIC_URL: 'https://meet.${SITE:-localhost}'
+      TZ: '${TZ:-Europe/Paris}'
+    labels:
+      traefik.enable: true
+      traefik.http.routers.jitsi.rule: 'Host(`meet.${SITE:-localhost}`)'
+      traefik.http.services.jitsi.loadbalancer.server.port: 80
+    networks:
+      - 'srv'
+    restart: 'always'
+    volumes:
+      - './web/config:/config'
+
+  jitsi-prosody:
+    image: 'jitsi/prosody:${JITSI_IMAGE_VERSION:-stable}'
+    environment:
+      AUTH_TYPE: 'internal'
+      ENABLE_AUTH: '${JITSI_ENABLE_AUTH:-1}'
+      ENABLE_GUESTS: '${JITSI_ENABLE_GUESTS:-1}'
+      JICOFO_AUTH_PASSWORD: '${JITSI_JICOFO_AUTH_PASSWORD:-CHANGE_ME}'
+      JVB_AUTH_PASSWORD: '${JITSI_JVB_AUTH_PASSWORD:-CHANGE_ME}'
+      PUBLIC_URL: 'https://meet.${SITE:-localhost}'
+      TZ: '${TZ:-Europe/Paris}'
+    labels:
+      traefik.enable: false
+    networks:
+      srv:
+        # The other Jitsi containers reach the XMPP server by this name.
+        aliases:
+          - 'xmpp.meet.jitsi'
+    restart: 'always'
+    volumes:
+      - './prosody/config:/config'
+      - './prosody/prosody-plugins-custom:/prosody-plugins-custom'
+
+  jitsi-jicofo:
+    image: 'jitsi/jicofo:${JITSI_IMAGE_VERSION:-stable}'
+    depends_on:
+      - 'jitsi-prosody'
+    environment:
+      AUTH_TYPE: 'internal'
+      ENABLE_AUTH: '${JITSI_ENABLE_AUTH:-1}'
+      JICOFO_AUTH_PASSWORD: '${JITSI_JICOFO_AUTH_PASSWORD:-CHANGE_ME}'
+      TZ: '${TZ:-Europe/Paris}'
+    labels:
+      traefik.enable: false
+    networks:
+      - 'srv'
+    restart: 'always'
+    volumes:
+      - './jicofo:/config'
+
+  jitsi-jvb:
+    image: 'jitsi/jvb:${JITSI_IMAGE_VERSION:-stable}'
+    depends_on:
+      - 'jitsi-prosody'
+    environment:
+      JVB_ADVERTISE_IPS: '${JITSI_JVB_ADVERTISE_IPS:-}'
+      JVB_AUTH_PASSWORD: '${JITSI_JVB_AUTH_PASSWORD:-CHANGE_ME}'
+      JVB_PORT: '${JITSI_JVB_PORT:-10000}'
+      # The web container proxies /colibri-ws/<id>/ to <id>:9090.
+      JVB_WS_SERVER_ID: 'jitsi-jvb'
+      PUBLIC_URL: 'https://meet.${SITE:-localhost}'
+      TZ: '${TZ:-Europe/Paris}'
+    labels:
+      traefik.enable: false
+    networks:
+      - 'srv'
+    # Media goes over UDP straight to the bridge, not through Traefik.
+    ports:
+      - '${JITSI_JVB_PORT:-10000}:${JITSI_JVB_PORT:-10000}/udp'
+    restart: 'always'
+    volumes:
+      - './jvb:/config'
