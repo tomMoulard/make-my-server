@@ -1,0 +1,79 @@
+networks:
+  immich-internal: {}
+
+services:
+  immich:
+    image: 'ghcr.io/immich-app/immich-server:${IMMICH_IMAGE_VERSION:-v3}'
+    depends_on:
+      immich-db:
+        condition: 'service_healthy'
+      immich-redis:
+        condition: 'service_healthy'
+    environment:
+      # https://docs.immich.app/install/environment-variables
+      DB_DATABASE_NAME: '${IMMICH_POSTGRES_DATABASE:-immich}'
+      DB_HOSTNAME: 'immich-db'
+      DB_PASSWORD: '${IMMICH_POSTGRES_PASSWORD:-immich}'
+      DB_USERNAME: '${IMMICH_POSTGRES_USER:-immich}'
+      IMMICH_MACHINE_LEARNING_URL: 'http://immich-machine-learning:3003'
+      REDIS_HOSTNAME: 'immich-redis'
+      TZ: '${TZ:-Europe/Paris}'
+    healthcheck:
+      test: ['CMD', 'immich-healthcheck']
+    labels:
+      traefik.enable: true
+      traefik.http.routers.immich.rule: 'Host(`immich.${SITE:-localhost}`)'
+      traefik.http.services.immich.loadbalancer.server.port: 2283
+    networks:
+      - 'immich-internal'
+      - 'srv'
+    restart: 'always'
+    volumes:
+      - './library:/data'
+
+  immich-machine-learning:
+    image: 'ghcr.io/immich-app/immich-machine-learning:${IMMICH_IMAGE_VERSION:-v3}'
+    environment:
+      MACHINE_LEARNING_MODEL_REVISION: 'v2'
+      TZ: '${TZ:-Europe/Paris}'
+    healthcheck:
+      test: ['CMD', 'python3', 'healthcheck.py']
+    labels:
+      traefik.enable: false
+    networks:
+      - 'immich-internal'
+    restart: 'always'
+    volumes:
+      - './model-cache:/cache'
+
+  immich-redis:
+    image: 'docker.io/valkey/valkey:${IMMICH_VALKEY_IMAGE_VERSION:-9}'
+    healthcheck:
+      test: ['CMD', 'valkey-cli', 'ping']
+    labels:
+      traefik.enable: false
+    networks:
+      - 'immich-internal'
+    restart: 'always'
+
+  immich-db:
+    image: 'ghcr.io/immich-app/postgres:${IMMICH_POSTGRES_IMAGE_VERSION:-14-vectorchord0.4.3-pgvectors0.2.0}'
+    environment:
+      POSTGRES_DB: '${IMMICH_POSTGRES_DATABASE:-immich}'
+      POSTGRES_INITDB_ARGS: '--data-checksums'
+      POSTGRES_PASSWORD: '${IMMICH_POSTGRES_PASSWORD:-immich}'
+      POSTGRES_USER: '${IMMICH_POSTGRES_USER:-immich}'
+    healthcheck:
+      test: ['CMD',
+             'pg_isready', '-U', '${IMMICH_POSTGRES_USER:-immich}',
+             '-d', '${IMMICH_POSTGRES_DATABASE:-immich}']
+      start_interval: '5s'
+      start_period: '60s'
+    labels:
+      traefik.enable: false
+    networks:
+      - 'immich-internal'
+    restart: 'always'
+    shm_size: '128mb'
+    volumes:
+      - './postgres:/var/lib/postgresql/data'

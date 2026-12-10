@@ -783,6 +783,103 @@ services:
       target: /output
       bind:
         create_host_path: true
+  immich:
+    depends_on:
+      immich-db:
+        condition: service_healthy
+        required: true
+      immich-redis:
+        condition: service_healthy
+        required: true
+    environment:
+      DB_DATABASE_NAME: immich
+      DB_HOSTNAME: immich-db
+      DB_PASSWORD: immich
+      DB_USERNAME: immich
+      IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning:3003
+      REDIS_HOSTNAME: immich-redis
+      TZ: Europe/Paris
+    healthcheck:
+      test:
+      - CMD
+      - immich-healthcheck
+    image: ghcr.io/immich-app/immich-server:v3
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.immich.rule: Host(`immich.localhost`)
+      traefik.http.services.immich.loadbalancer.server.port: "2283"
+    networks:
+      immich-internal: null
+      srv: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/immich/library
+      target: /data
+      bind:
+        create_host_path: true
+  immich-db:
+    environment:
+      POSTGRES_DB: immich
+      POSTGRES_INITDB_ARGS: --data-checksums
+      POSTGRES_PASSWORD: immich
+      POSTGRES_USER: immich
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -U
+      - immich
+      - -d
+      - immich
+      start_period: 1m0s
+      start_interval: 5s
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
+    labels:
+      traefik.enable: "false"
+    networks:
+      immich-internal: null
+    restart: always
+    shm_size: "134217728"
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/immich/postgres
+      target: /var/lib/postgresql/data
+      bind:
+        create_host_path: true
+  immich-machine-learning:
+    environment:
+      MACHINE_LEARNING_MODEL_REVISION: v2
+      TZ: Europe/Paris
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - healthcheck.py
+    image: ghcr.io/immich-app/immich-machine-learning:v3
+    labels:
+      traefik.enable: "false"
+    networks:
+      immich-internal: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/immich/model-cache
+      target: /cache
+      bind:
+        create_host_path: true
+  immich-redis:
+    healthcheck:
+      test:
+      - CMD
+      - valkey-cli
+      - ping
+    image: docker.io/valkey/valkey:9
+    labels:
+      traefik.enable: "false"
+    networks:
+      immich-internal: null
+    restart: always
   jackett:
     dns:
     - 1.1.1.1
@@ -2821,6 +2918,8 @@ networks:
     name: make-my-server_framadate-internal
   hits-internal:
     name: make-my-server_hits-internal
+  immich-internal:
+    name: make-my-server_immich-internal
   mastodon-internal:
     name: make-my-server_mastodon-internal
   metabase-internal:

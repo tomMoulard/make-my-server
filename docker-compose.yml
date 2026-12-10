@@ -18,6 +18,7 @@ include:
   - path: 'hits/docker-compose.hits.yml'
   - path: 'homeassistant/docker-compose.homeassistant.yml'
   - path: 'hugo/docker-compose.hugo.yml'
+  - path: 'immich/docker-compose.immich.yml'
   - path: 'jackett/docker-compose.jackett.yml'
   - path: 'jellyfin/docker-compose.jellyfin.yml'
   - path: 'jitsi/docker-compose.jitsi.yml'
