@@ -1,4 +1,5 @@
-# Keep the log files of the services in RAM, with a size cap, to spare the disks.
+# Keep the log files of the services in RAM, with a size cap, to spare the
+# disks.
 #
 # This file is off by default. To turn it on, add this line to .env:
 #   COMPOSE_FILE=docker-compose.yml:compose.logs-in-ram.yml
@@ -29,7 +30,8 @@ services:
       - |
         [ -e /config/automations.yaml ] || echo '[]' > /config/automations.yaml
         touch /config/scripts.yaml /config/scenes.yaml
-        exec python3 -P -m homeassistant --config /config --log-file /ram/home-assistant.log
+        exec python3 -P -m homeassistant --config /config \
+          --log-file /ram/home-assistant.log
     # /ram is larger than the other log directories: you can also put the
     # history database there, with recorder.db_url in configuration.yaml:
     #   db_url: 'sqlite:////ram/home-assistant_v2.db'
