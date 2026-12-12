@@ -41,6 +41,7 @@ include:
   - path: 'peertube/docker-compose.peertube.yml'
   - path: 'pihole/docker-compose.pihole.yml'
   - path: 'portainer/docker-compose.portainer.yml'
+  - path: 'radicale/docker-compose.radicale.yml'
   - path: 'remotely/docker-compose.remotely.yml'
   - path: 'rocketchat/docker-compose.rocket-chat.yml'
   - path: 'rsshub/docker-compose.rsshub.yml'

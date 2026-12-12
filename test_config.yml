@@ -2154,6 +2154,36 @@ services:
       target: /etc/prometheus/rules
       bind:
         create_host_path: true
+  radicale:
+    environment:
+      TZ: Europe/Paris
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - --fail
+      - --silent
+      - localhost:5232
+    image: tomsquest/docker-radicale:latest
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.radicale.rule: Host(`radicale.localhost`)
+      traefik.http.services.radicale.loadbalancer.server.port: "5232"
+    networks:
+      srv: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/radicale/conf
+      target: /config
+      read_only: true
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/radicale/data
+      target: /data
+      bind:
+        create_host_path: true
   remotely:
     build:
       context: https://github.com/immense/remotely.git#:Server

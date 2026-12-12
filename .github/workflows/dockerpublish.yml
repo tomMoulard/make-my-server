@@ -113,6 +113,11 @@ jobs:
     with:
       service_name: 'paperless-ngx'
       timeout-minutes: 8
+  Health-checks-radicale:
+    uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
+    with:
+      sus: 'touch radicale/conf/users'
+      service_name: 'radicale'
   Health-checks-rsshub:
     uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
     with:
