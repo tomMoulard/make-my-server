@@ -46,6 +46,7 @@ include:
   - path: 'rocketchat/docker-compose.rocket-chat.yml'
   - path: 'rsshub/docker-compose.rsshub.yml'
   - path: 'rtest/docker-compose.rtest.yml'
+  - path: 'seafile/docker-compose.seafile.yml'
   - path: 'searxng/docker-compose.searxng.yml'
   - path: 'sharelatex/docker-compose.sharelatex.yml'
   - path: 'siyuan/docker-compose.siyuan.yml'
