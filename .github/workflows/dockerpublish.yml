@@ -117,6 +117,12 @@ jobs:
     uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
     with:
       service_name: 'rsshub'
+  Health-checks-seafile:
+    uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
+    with:
+      sus: 'echo "SEAFILE_JWT_PRIVATE_KEY=$(openssl rand -hex 24)" >> "$GITHUB_ENV"'
+      service_name: 'seafile seafile-db seafile-memcached'
+      timeout-minutes: 5
   Health-checks-searxng:
     uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
     with:
