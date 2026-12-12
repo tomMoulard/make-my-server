@@ -37,6 +37,25 @@ the whole configuration in one place (see `docker-compose config`).
 docker-compose down
 ```
 
+### Logs in RAM
+To spare the disks, you can keep the log files of the services in RAM, with a
+size cap. Add this line to the `.env` file:
+```bash
+COMPOSE_FILE=docker-compose.yml:compose.logs-in-ram.yml
+```
+
+Then run `docker compose up -d` again. Each log directory becomes a tmpfs (a
+file system in RAM) of `LOGS_IN_RAM_SIZE` (default `64m`). Home Assistant gets
+a `/ram` directory of `HOME_ASSISTANT_RAM_SIZE` (default `512m`) for its log
+file. The logs are lost when a container restarts. Read
+`compose.logs-in-ram.yml` for the list of services.
+
+This file does not change the Docker logs of the containers, or the system
+journal. To keep them in RAM too, configure the host:
+ - `/etc/docker/daemon.json`: `{"log-driver": "journald"}`
+ - `/etc/systemd/journald.conf.d/ram.conf`: `Storage=volatile` and
+   `RuntimeMaxUse=64M` under `[Journal]`
+
 ### Services list
 There **should** be only one service by folder:
 For example, le folder `traefik/` contains all the necessary configuration to

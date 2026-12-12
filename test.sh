@@ -27,6 +27,8 @@ test ()
 }
 
 test docker-compose config -q
+# testing the optional files, which COMPOSE_FILE turns on.
+test docker-compose -f docker-compose.yml -f compose.logs-in-ram.yml config -q
 
 # testing docker-compose.yml files
 file=$(mktemp)

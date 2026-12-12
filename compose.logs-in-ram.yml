@@ -1,0 +1,86 @@
+# Keep the log files of the services in RAM, with a size cap, to spare the disks.
+#
+# This file is off by default. To turn it on, add this line to .env:
+#   COMPOSE_FILE=docker-compose.yml:compose.logs-in-ram.yml
+#
+# Each log directory becomes a tmpfs (a file system in RAM) of LOGS_IN_RAM_SIZE
+# (default 64m). The logs are lost when the container restarts. When a tmpfs is
+# full, the service cannot write new log lines until it restarts.
+# The ELK stack reads ../traefik/logs and ../nginx/logs from the host: with this
+# file, it gets no log from them.
+#
+# This file is not named docker-compose.*.yml, so the docker-compose function
+# of the README does not load it.
+services:
+  gitlab:
+    volumes:
+      - type: 'tmpfs'
+        target: '/var/log/gitlab'
+        tmpfs:
+          size: '${LOGS_IN_RAM_SIZE:-64m}'
+
+  homeassistant:
+    # Start Home Assistant without the s6 supervisor of the image, so the log
+    # file goes to /ram instead of /config. The first two lines are the same as
+    # in homeassistant/docker-compose.homeassistant.yml.
+    entrypoint:
+      - 'sh'
+      - '-c'
+      - |
+        [ -e /config/automations.yaml ] || echo '[]' > /config/automations.yaml
+        touch /config/scripts.yaml /config/scenes.yaml
+        exec python3 -P -m homeassistant --config /config --log-file /ram/home-assistant.log
+    # /ram is larger than the other log directories: you can also put the
+    # history database there, with recorder.db_url in configuration.yaml:
+    #   db_url: 'sqlite:////ram/home-assistant_v2.db'
+    tmpfs:
+      - '/ram:size=${HOME_ASSISTANT_RAM_SIZE:-512m}'
+
+  hugo:
+    volumes:
+      - type: 'tmpfs'
+        target: '/var/log/nginx'
+        tmpfs:
+          size: '${LOGS_IN_RAM_SIZE:-64m}'
+
+  jellyfin:
+    volumes:
+      - type: 'tmpfs'
+        target: '/logs'
+        tmpfs:
+          size: '${LOGS_IN_RAM_SIZE:-64m}'
+
+  nginx:
+    volumes:
+      - type: 'tmpfs'
+        target: '/var/log/nginx'
+        tmpfs:
+          size: '${LOGS_IN_RAM_SIZE:-64m}'
+
+  pihole:
+    environment:
+      # Save the query history once an hour instead of every minute.
+      FTLCONF_database_DBinterval: '3600'
+    volumes:
+      - type: 'tmpfs'
+        target: '/var/log/lighttpd'
+        tmpfs:
+          size: '${LOGS_IN_RAM_SIZE:-64m}'
+      - type: 'tmpfs'
+        target: '/var/log/pihole'
+        tmpfs:
+          size: '${LOGS_IN_RAM_SIZE:-64m}'
+
+  stirling-pdf:
+    volumes:
+      - type: 'tmpfs'
+        target: '/logs'
+        tmpfs:
+          size: '${LOGS_IN_RAM_SIZE:-64m}'
+
+  traefik:
+    volumes:
+      - type: 'tmpfs'
+        target: '/logs'
+        tmpfs:
+          size: '${LOGS_IN_RAM_SIZE:-64m}'
