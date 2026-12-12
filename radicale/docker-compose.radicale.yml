@@ -1,0 +1,19 @@
+services:
+  radicale:
+    image: 'tomsquest/docker-radicale:${RADICALE_IMAGE_VERSION:-latest}'
+    environment:
+      TZ: '${TZ:-Europe/Paris}'
+    healthcheck:
+      test: ['CMD', 'curl', '--fail', '--silent', 'localhost:5232']
+    # Radicale checks the passwords in conf/users, so there is no basic_auth
+    # middleware.
+    labels:
+      traefik.enable: true
+      traefik.http.routers.radicale.rule: 'Host(`radicale.${SITE:-localhost}`)'
+      traefik.http.services.radicale.loadbalancer.server.port: 5232
+    networks:
+      - 'srv'
+    restart: 'always'
+    volumes:
+      - './conf:/config:ro'
+      - './data:/data'

@@ -1,0 +1,29 @@
+# https://radicale.org/v3.html#configuration
+
+[server]
+hosts = 0.0.0.0:5232
+type = cheroot
+
+[auth]
+type = htpasswd
+htpasswd_filename = /config/users
+# Read bcrypt, SHA-256, SHA-512, argon2 and plain lines.
+htpasswd_encryption = autodetect
+# Slow down the brute force of a password.
+delay = 1
+
+[rights]
+# A user reads and writes only the collections of this user.
+type = owner_only
+
+[storage]
+filesystem_folder = /data/collections
+
+[web]
+type = internal
+
+[logging]
+level = info
+
+[headers]
+Content-Security-Policy = default-src 'self'; object-src 'none'
