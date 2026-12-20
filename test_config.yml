@@ -637,6 +637,38 @@ services:
       target: /var/lib/grafana
       bind:
         create_host_path: true
+  hermes:
+    command:
+    - gateway
+    - run
+    environment:
+      HERMES_DASHBOARD: "1"
+      HERMES_DASHBOARD_BASIC_AUTH_PASSWORD: ""
+      HERMES_DASHBOARD_BASIC_AUTH_SECRET: ""
+      HERMES_DASHBOARD_BASIC_AUTH_USERNAME: ""
+      TZ: Europe/Paris
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - --fail
+      - --silent
+      - localhost:9119/api/status
+    image: nousresearch/hermes-agent:latest
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.hermes.middlewares: basic_auth@docker
+      traefik.http.routers.hermes.rule: Host(`hermes.localhost`)
+      traefik.http.services.hermes.loadbalancer.server.port: "9119"
+    networks:
+      srv: null
+    restart: always
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/hermes/data
+      target: /opt/data
+      bind:
+        create_host_path: true
   hits:
     depends_on:
       hits-postgresql:

@@ -56,6 +56,12 @@ jobs:
   #   with:
   #     sus: 'mkdir -p ./grafana/grafana/ ./grafana/prometheus/data/'
   #     service_name: 'grafana'
+  Health-checks-hermes:
+    uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
+    with:
+      sus: 'echo -e "HERMES_DASHBOARD_USERNAME=ci\nHERMES_DASHBOARD_PASSWORD=$(openssl rand -hex 12)" >> "$GITHUB_ENV"'
+      service_name: 'hermes'
+      timeout-minutes: 5
   # Health-checks-hits:
   #   uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
   #   with:

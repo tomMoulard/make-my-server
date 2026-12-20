@@ -15,6 +15,7 @@ include:
   - path: 'frigate/docker-compose.frigate.yml'
   - path: 'gitlab/docker-compose.gitlab.yml'
   - path: 'grafana/docker-compose.grafana.yml'
+  - path: 'hermes/docker-compose.hermes.yml'
   - path: 'hits/docker-compose.hits.yml'
   - path: 'homeassistant/docker-compose.homeassistant.yml'
   - path: 'hugo/docker-compose.hugo.yml'
