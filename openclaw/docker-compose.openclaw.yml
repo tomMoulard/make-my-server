@@ -1,0 +1,38 @@
+services:
+  openclaw:
+    image: 'ghcr.io/openclaw/openclaw:${OPENCLAW_IMAGE_VERSION:-latest}'
+    # conf/start.sh copies the seed configuration and starts the gateway.
+    command: ['sh', '/home/node/conf/start.sh']
+    cap_drop:
+      - 'NET_ADMIN'
+      - 'NET_RAW'
+    environment:
+      # https://docs.openclaw.ai/install/docker
+      ANTHROPIC_API_KEY: '${OPENCLAW_ANTHROPIC_API_KEY:-}'
+      HOME: '/home/node'
+      OPENAI_API_KEY: '${OPENCLAW_OPENAI_API_KEY:-}'
+      # The Control UI login. The gateway does not start without it.
+      OPENCLAW_GATEWAY_TOKEN: '${OPENCLAW_GATEWAY_TOKEN:-}'
+      # conf/openclaw.json reads it for the allowed browser origin.
+      OPENCLAW_PUBLIC_ORIGIN: 'https://openclaw.${SITE:-localhost}'
+      TZ: '${TZ:-Europe/Paris}'
+    healthcheck:
+      test: ['CMD', 'curl', '--fail', '--silent', 'localhost:18789/healthz']
+      # The image checks every 3 minutes, and Traefik skips a starting
+      # container.
+      interval: '30s'
+      start_period: '2m'
+    # OpenClaw checks the gateway token, so there is no basic_auth middleware.
+    labels:
+      traefik.enable: true
+      traefik.http.routers.openclaw.rule: 'Host(`openclaw.${SITE:-localhost}`)'
+      traefik.http.services.openclaw.loadbalancer.server.port: 18789
+    networks:
+      - 'srv'
+    restart: 'always'
+    security_opt:
+      - 'no-new-privileges:true'
+    volumes:
+      - './auth:/home/node/.config/openclaw'
+      - './conf:/home/node/conf:ro'
+      - './data:/home/node/.openclaw'

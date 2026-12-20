@@ -1,0 +1,8 @@
+{
+  "gateway": {
+    "mode": "local",
+    "bind": "lan",
+    "publicOrigin": "${OPENCLAW_PUBLIC_ORIGIN}",
+    "trustedProxies": ["${OPENCLAW_TRUSTED_PROXY}"]
+  }
+}

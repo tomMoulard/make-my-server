@@ -114,6 +114,15 @@ jobs:
     with:
       service_name: 'ollama ollama-webui'
       timeout-minutes: 5
+  Health-checks-openclaw:
+    uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
+    with:
+      # The image runs as uid 1000, and the gateway needs a token to start.
+      sus: 'mkdir -p openclaw/auth openclaw/data
+        && sudo chown 1000:1000 openclaw/auth openclaw/data
+        && echo "OPENCLAW_GATEWAY_TOKEN=$(openssl rand -hex 24)" >> "$GITHUB_ENV"'
+      service_name: 'openclaw'
+      timeout-minutes: 5
   Health-checks-paperless-ngx:
     uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
     with:

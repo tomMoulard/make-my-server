@@ -1865,6 +1865,56 @@ services:
       target: /app/backend/data
       bind:
         create_host_path: true
+  openclaw:
+    cap_drop:
+    - NET_ADMIN
+    - NET_RAW
+    command:
+    - sh
+    - /home/node/conf/start.sh
+    environment:
+      ANTHROPIC_API_KEY: ""
+      HOME: /home/node
+      OPENAI_API_KEY: ""
+      OPENCLAW_GATEWAY_TOKEN: ""
+      OPENCLAW_PUBLIC_ORIGIN: https://openclaw.localhost
+      TZ: Europe/Paris
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - --fail
+      - --silent
+      - localhost:18789/healthz
+      interval: 30s
+      start_period: 2m0s
+    image: ghcr.io/openclaw/openclaw:latest
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.openclaw.rule: Host(`openclaw.localhost`)
+      traefik.http.services.openclaw.loadbalancer.server.port: "18789"
+    networks:
+      srv: null
+    restart: always
+    security_opt:
+    - no-new-privileges:true
+    volumes:
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/openclaw/auth
+      target: /home/node/.config/openclaw
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/openclaw/conf
+      target: /home/node/conf
+      read_only: true
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /home/runner/work/make-my-server/make-my-server/openclaw/data
+      target: /home/node/.openclaw
+      bind:
+        create_host_path: true
   paperless-ngx:
     depends_on:
       paperless-ngx-db:
