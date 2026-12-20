@@ -4,8 +4,10 @@ services:
     command: ['gateway', 'run']
     environment:
       # https://github.com/NousResearch/hermes-agent
-      HERMES_DASHBOARD: 1
-      # The dashboard login. Traefik asks for the basic_auth login first.
+      # The gateway serves the Webapp on port 9119, when config.yaml in
+      # hermes/data has webapp.enabled true, webapp.host 0.0.0.0 and
+      # webapp.port 9119. The image dashboard (HERMES_DASHBOARD) is deprecated.
+      # The Webapp login. Traefik asks for the basic_auth login first.
       HERMES_DASHBOARD_BASIC_AUTH_PASSWORD: '${HERMES_DASHBOARD_PASSWORD:-}'
       # Signs the dashboard sessions. If empty, a restart ends the sessions.
       HERMES_DASHBOARD_BASIC_AUTH_SECRET: '${HERMES_DASHBOARD_SECRET:-}'
@@ -17,7 +19,7 @@ services:
       TZ: '${TZ:-Europe/Paris}'
     healthcheck:
       test: ['CMD', 'curl', '--fail', '--silent', 'localhost:9119/api/status']
-    # Traefik exposes the dashboard (9119) only. The API (8642) stays on the
+    # Traefik exposes the Webapp (9119) only. The API (8642) stays on the
     # srv network.
     labels:
       traefik.enable: true

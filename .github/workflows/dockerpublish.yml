@@ -59,7 +59,16 @@ jobs:
   Health-checks-hermes:
     uses: 'tomMoulard/make-my-server/.github/workflows/healthcheck.workflow.tmpl.yml@master'
     with:
-      sus: 'echo -e "HERMES_DASHBOARD_USERNAME=ci\nHERMES_DASHBOARD_PASSWORD=$(openssl rand -hex 12)" >> "$GITHUB_ENV"'
+      sus: |
+        mkdir -p ./hermes/data
+        printf 'webapp:\n  enabled: true\n  host: 0.0.0.0\n  port: 9119\n' \
+          > ./hermes/data/config.yaml
+        {
+          echo 'HERMES_DASHBOARD_USERNAME=ci'
+          echo "HERMES_DASHBOARD_PASSWORD=$(openssl rand -hex 12)"
+          echo "HERMES_GID=$(id -g)"
+          echo "HERMES_UID=$(id -u)"
+        } >> "$GITHUB_ENV"
       service_name: 'hermes'
       timeout-minutes: 5
   # Health-checks-hits:
