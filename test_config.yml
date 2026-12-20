@@ -646,6 +646,8 @@ services:
       HERMES_DASHBOARD_BASIC_AUTH_PASSWORD: ""
       HERMES_DASHBOARD_BASIC_AUTH_SECRET: ""
       HERMES_DASHBOARD_BASIC_AUTH_USERNAME: ""
+      HERMES_GID: ""
+      HERMES_UID: ""
       TZ: Europe/Paris
     healthcheck:
       test:

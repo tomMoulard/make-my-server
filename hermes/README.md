@@ -77,13 +77,18 @@ memories, the sessions and the scheduled jobs.
    on the server. When Hermes needs them, it installs them again. The lock,
    PID and socket files belong to the stopped process.
 
-4. On the server, start the service:
+4. The copy belongs to your user on the server. Hermes runs as user
+   `10000`, and it cannot write to these files. Set `HERMES_UID` and
+   `HERMES_GID` in `.env` to the output of `id -u` and `id -g` on the
+   server. Hermes then runs as your user.
+
+5. On the server, start the service:
 
    ```bash
    docker-compose up -d hermes
    ```
 
-5. Make sure that the agent works on the server. Then delete the local
+6. Make sure that the agent works on the server. Then delete the local
    container, or keep it stopped. Two gateways with the same chat accounts
    answer the same messages twice.
 
@@ -98,7 +103,9 @@ reach. On this server, Ollama is `http://ollama:11434`.
 | `HERMES_DASHBOARD_PASSWORD` | (empty)  | The dashboard password. If empty, the dashboard does not start.  |
 | `HERMES_DASHBOARD_SECRET`   | (empty)  | The key that signs the dashboard sessions. If empty, a restart ends the sessions. |
 | `HERMES_DASHBOARD_USERNAME` | (empty)  | The dashboard user name.                                         |
+| `HERMES_GID`                | (empty)  | The group ID that Hermes runs as. If empty, `10000`.             |
 | `HERMES_IMAGE_VERSION`      | `latest` | The tag of the `nousresearch/hermes-agent` image.                |
+| `HERMES_UID`                | (empty)  | The user ID that Hermes runs as. If empty, `10000`.              |
 
 These variables override the `dashboard.basic_auth` section of
 `config.yaml`.
@@ -114,6 +121,9 @@ network.
 All the data of Hermes goes in `hermes/data/`, which is `HERMES_HOME`
 (`/opt/data`) in the container. Git ignores this folder. To make a backup,
 stop the service and copy the folder.
+
+The files belong to `HERMES_UID`. If you change `HERMES_UID`, the image
+gives the files of user `10000` to the new user when it starts.
 
 ## Update
 

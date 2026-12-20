@@ -10,6 +10,10 @@ services:
       # Signs the dashboard sessions. If empty, a restart ends the sessions.
       HERMES_DASHBOARD_BASIC_AUTH_SECRET: '${HERMES_DASHBOARD_SECRET:-}'
       HERMES_DASHBOARD_BASIC_AUTH_USERNAME: '${HERMES_DASHBOARD_USERNAME:-}'
+      # Hermes runs as this host user, which owns hermes/data. If empty, the
+      # image user (10000).
+      HERMES_GID: '${HERMES_GID:-}'
+      HERMES_UID: '${HERMES_UID:-}'
       TZ: '${TZ:-Europe/Paris}'
     healthcheck:
       test: ['CMD', 'curl', '--fail', '--silent', 'localhost:9119/api/status']
