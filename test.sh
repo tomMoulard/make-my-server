@@ -8,6 +8,10 @@ log_file=log.log
 # deterministic CI-only value so compose validation can render every included
 # service without weakening production defaults.
 export N8N_RUNNERS_AUTH_TOKEN="${N8N_RUNNERS_AUTH_TOKEN:-ci-n8n-runner-token}"
+# The same applies to the secrets that have no default value.
+export BITWARDEN_ADMIN_TOKEN="${BITWARDEN_ADMIN_TOKEN:-ci-bitwarden-admin-token}"
+export MUMBLE_SUPERUSER_PASSWORD="${MUMBLE_SUPERUSER_PASSWORD:-ci-mumble-password}"
+export WORDPRESS_DB_PASSWORD="${WORDPRESS_DB_PASSWORD:-ci-wordpress-db-password}"
 
 GREEN="\e[32m"
 RED="\e[31m"

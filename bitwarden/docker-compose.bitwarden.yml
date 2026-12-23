@@ -2,7 +2,7 @@ services:
   bitwarden:
     image: 'vaultwarden/server:${BITWARDEN_IMAGE_VERSION:-latest}'
     environment:
-      ADMIN_TOKEN: '${USERS}'
+      ADMIN_TOKEN: '${BITWARDEN_ADMIN_TOKEN:?set in .env}'
       # to enable U2F and FIDO2 WebAuthn authentication
       DOMAIN: 'https://bitwarden.${SITE:-localhost}'
       PASSWORD_ITERATIONS: 500000

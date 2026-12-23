@@ -102,7 +102,7 @@ services:
         create_host_path: true
   bitwarden:
     environment:
-      ADMIN_TOKEN: ""
+      ADMIN_TOKEN: ci-bitwarden-admin-token
       DOMAIN: https://bitwarden.localhost
       PASSWORD_ITERATIONS: "500000"
       ROCKET_PORT: "8080"
@@ -1550,7 +1550,7 @@ services:
         create_host_path: true
   mumble:
     environment:
-      MUMBLE_SUPERUSER_PASSWORD: CHANGE_ME
+      MUMBLE_SUPERUSER_PASSWORD: ci-mumble-password
     image: mumblevoip/mumble-server:latest
     labels:
       traefik.enable: "false"
@@ -3115,7 +3115,7 @@ services:
     environment:
       WORDPRESS_DB_HOST: wordpress-db
       WORDPRESS_DB_NAME: wordpress-db
-      WORDPRESS_DB_PASSWORD: ""
+      WORDPRESS_DB_PASSWORD: ci-wordpress-db-password
       WORDPRESS_DB_USER: wordpress-user
     healthcheck:
       test:
@@ -3141,7 +3141,7 @@ services:
   wordpress-db:
     environment:
       MYSQL_DATABASE: wordpress-db
-      MYSQL_PASSWORD: ""
+      MYSQL_PASSWORD: ci-wordpress-db-password
       MYSQL_RANDOM_ROOT_PASSWORD: "true"
       MYSQL_USER: wordpress-user
     healthcheck:
@@ -3150,7 +3150,7 @@ services:
       - mysqladmin
       - ping
       - -uwordpress-user
-      - -p
+      - -pci-wordpress-db-password
       - '|'
       - grep
       - alive

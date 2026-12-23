@@ -92,6 +92,22 @@ Don't forget to change:
  - db passwords (might not be needed since they are beyond the reverse proxy)
  - VPN secrets (if none provided, they are generated directly).
 
+These values have no default. If you do not set them in `.env`, Docker Compose
+refuses to start. Use a different random value for each one, for example the
+output of `openssl rand -base64 32`:
+
+ - `BITWARDEN_ADMIN_TOKEN`: the Vaultwarden admin page token.
+ - `MUMBLE_SUPERUSER_PASSWORD`: the Mumble SuperUser password.
+ - `N8N_RUNNERS_AUTH_TOKEN`: the n8n task runner shared secret.
+ - `WORDPRESS_DB_PASSWORD`: the WordPress database password.
+
+Do not reuse the `USERS` value for these secrets. All the containers on the
+`srv` network can reach each other.
+
+If you upgrade an existing WordPress install, MySQL keeps the old database
+password, which was the `USERS` value. Set `WORDPRESS_DB_PASSWORD` to the old
+value first. Then change the password in MySQL and in `.env` together.
+
 Configuration files are: `docker-compose.yml`, `nginx.conf`
 
 To set the password:

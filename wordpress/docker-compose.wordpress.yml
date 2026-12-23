@@ -6,7 +6,7 @@ services:
     environment:
       WORDPRESS_DB_HOST: 'wordpress-db'
       WORDPRESS_DB_NAME: 'wordpress-db'
-      WORDPRESS_DB_PASSWORD: '${USERS}'
+      WORDPRESS_DB_PASSWORD: '${WORDPRESS_DB_PASSWORD:?set in .env}'
       WORDPRESS_DB_USER: 'wordpress-user'
     healthcheck:
       test: ['CMD', 'curl', '0.0.0.0:80']
@@ -26,12 +26,13 @@ services:
     image: 'mysql:5.7'
     environment:
       MYSQL_DATABASE: 'wordpress-db'
-      MYSQL_PASSWORD: '${USERS}'
+      MYSQL_PASSWORD: '${WORDPRESS_DB_PASSWORD:?set in .env}'
       MYSQL_RANDOM_ROOT_PASSWORD: 'true'
       MYSQL_USER: 'wordpress-user'
     healthcheck:
       test: ['CMD',
-             'mysqladmin', 'ping', '-uwordpress-user', '-p${USERS}',
+             'mysqladmin', 'ping', '-uwordpress-user',
+             '-p${WORDPRESS_DB_PASSWORD}',
              '|', 'grep', 'alive']
     labels:
       traefik.enable: false
