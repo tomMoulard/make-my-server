@@ -2,7 +2,7 @@ services:
   mumble:
     image: 'mumblevoip/mumble-server:${MUMBLE_IMAGE_VERSION:-latest}'
     environment:
-      MUMBLE_SUPERUSER_PASSWORD: '${MUMBLE_SUPERUSER_PASSWORD:-CHANGE_ME}'
+      MUMBLE_SUPERUSER_PASSWORD: '${MUMBLE_SUPERUSER_PASSWORD:?set in .env}'
     labels:
       traefik.enable: false
     networks:
