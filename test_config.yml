@@ -984,7 +984,7 @@ services:
     environment:
       AUTH_TYPE: internal
       ENABLE_AUTH: "1"
-      JICOFO_AUTH_PASSWORD: CHANGE_ME
+      JICOFO_AUTH_PASSWORD: ci-jitsi-jicofo-password
       TZ: Europe/Paris
     image: jitsi/jicofo:stable
     labels:
@@ -1005,7 +1005,7 @@ services:
         required: true
     environment:
       JVB_ADVERTISE_IPS: ""
-      JVB_AUTH_PASSWORD: CHANGE_ME
+      JVB_AUTH_PASSWORD: ci-jitsi-jvb-password
       JVB_PORT: "10000"
       JVB_WS_SERVER_ID: jitsi-jvb
       PUBLIC_URL: https://meet.localhost
@@ -1032,8 +1032,8 @@ services:
       AUTH_TYPE: internal
       ENABLE_AUTH: "1"
       ENABLE_GUESTS: "1"
-      JICOFO_AUTH_PASSWORD: CHANGE_ME
-      JVB_AUTH_PASSWORD: CHANGE_ME
+      JICOFO_AUTH_PASSWORD: ci-jitsi-jicofo-password
+      JVB_AUTH_PASSWORD: ci-jitsi-jvb-password
       PUBLIC_URL: https://meet.localhost
       TZ: Europe/Paris
     image: jitsi/prosody:stable
@@ -2041,7 +2041,7 @@ services:
     environment:
       PEERTUBE_ADMIN_EMAIL: changeme@changeme.org
       PEERTUBE_DB_HOSTNAME: peertube-db
-      PEERTUBE_DB_PASSWORD: ""
+      PEERTUBE_DB_PASSWORD: ci-peertube-db-password
       PEERTUBE_DB_USERNAME: peertube
       PEERTUBE_TRUST_PROXY: '["127.0.0.1", "loopback", "172.0.0.0/0"]'
       PEERTUBE_WEBSERVER_HOSTNAME: peertube.localhost
@@ -2072,7 +2072,7 @@ services:
   peertube-db:
     environment:
       POSTGRES_DB: peertube
-      POSTGRES_PASSWORD: ""
+      POSTGRES_PASSWORD: ci-peertube-db-password
       POSTGRES_USER: peertube
     healthcheck:
       test:
@@ -2715,7 +2715,7 @@ services:
     environment:
       PGID: "1000"
       PUID: "1000"
-      SIYUAN_ACCESS_AUTH_CODE: CHANGE_ME
+      SIYUAN_ACCESS_AUTH_CODE: ci-siyuan-auth-code
       TZ: Europe/Paris
     healthcheck:
       test:
@@ -2785,7 +2785,7 @@ services:
       PGID: "1000"
       PUID: "1000"
       SECURITY_ENABLELOGIN: "true"
-      SECURITY_INITIALLOGIN_PASSWORD: CHANGE_ME
+      SECURITY_INITIALLOGIN_PASSWORD: ci-stirling-pdf-password
       SECURITY_INITIALLOGIN_USERNAME: admin
       TZ: Europe/Paris
     healthcheck:

@@ -7,7 +7,8 @@ services:
       # The application has its own login, so Traefik needs no basic auth.
       # With login on, the API also requires an API key.
       SECURITY_ENABLELOGIN: 'true'
-      SECURITY_INITIALLOGIN_PASSWORD: '${STIRLING_PDF_ADMIN_PASSWORD:-CHANGE_ME}'
+      # yamllint disable-line rule:line-length
+      SECURITY_INITIALLOGIN_PASSWORD: '${STIRLING_PDF_ADMIN_PASSWORD:?set in .env}'
       SECURITY_INITIALLOGIN_USERNAME: '${STIRLING_PDF_ADMIN_USERNAME:-admin}'
       TZ: '${TZ:-Europe/Paris}'
     healthcheck:

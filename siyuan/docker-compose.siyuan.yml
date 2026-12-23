@@ -5,7 +5,7 @@ services:
       PGID: '${SIYUAN_GPID:-1000}'
       PUID: '${SIYUAN_PUID:-1000}'
       # SiYuan asks for this code on every new browser session.
-      SIYUAN_ACCESS_AUTH_CODE: '${SIYUAN_ACCESS_AUTH_CODE:-CHANGE_ME}'
+      SIYUAN_ACCESS_AUTH_CODE: '${SIYUAN_ACCESS_AUTH_CODE:?set in .env}'
       TZ: '${TZ:-Europe/Paris}'
     healthcheck:
       test: ['CMD',

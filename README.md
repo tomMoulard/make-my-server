@@ -97,16 +97,26 @@ refuses to start. Use a different random value for each one, for example the
 output of `openssl rand -base64 32`:
 
  - `BITWARDEN_ADMIN_TOKEN`: the Vaultwarden admin page token.
+ - `JITSI_JICOFO_AUTH_PASSWORD`: the Jitsi Jicofo XMPP password.
+ - `JITSI_JVB_AUTH_PASSWORD`: the Jitsi Videobridge XMPP password.
  - `MUMBLE_SUPERUSER_PASSWORD`: the Mumble SuperUser password.
  - `N8N_RUNNERS_AUTH_TOKEN`: the n8n task runner shared secret.
+ - `PEERTUBE_DB_PASSWORD`: the PeerTube database password.
+ - `SIYUAN_ACCESS_AUTH_CODE`: the SiYuan access code.
+ - `STIRLING_PDF_ADMIN_PASSWORD`: the first Stirling-PDF admin password.
  - `WORDPRESS_DB_PASSWORD`: the WordPress database password.
 
 Do not reuse the `USERS` value for these secrets. All the containers on the
 `srv` network can reach each other.
 
-If you upgrade an existing WordPress install, MySQL keeps the old database
-password, which was the `USERS` value. Set `WORDPRESS_DB_PASSWORD` to the old
-value first. Then change the password in MySQL and in `.env` together.
+If you upgrade an existing WordPress or PeerTube install, the database keeps
+the old password, which was the `USERS` value. Set `WORDPRESS_DB_PASSWORD` or
+`PEERTUBE_DB_PASSWORD` to the old value first. Then change the password in the
+database and in `.env` together.
+
+Stirling-PDF reads `STIRLING_PDF_ADMIN_PASSWORD` only when it creates the
+first admin account. If you upgrade an existing install, change the password
+in the Stirling-PDF interface.
 
 Configuration files are: `docker-compose.yml`, `nginx.conf`
 
