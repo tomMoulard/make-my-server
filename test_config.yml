@@ -284,7 +284,7 @@ services:
     environment:
       DISCOURSE_DB_HOST: discourse-postgres
       DISCOURSE_DB_NAME: discourse
-      DISCOURSE_DB_PASSWORD: CHANGE_ME
+      DISCOURSE_DB_PASSWORD: ci-discourse-db-password
       DISCOURSE_DB_USERNAME: discourse
       DISCOURSE_DEVELOPER_EMAILS: admin@localhost
       DISCOURSE_HOSTNAME: discourse.localhost
@@ -320,7 +320,7 @@ services:
   discourse-postgres:
     environment:
       POSTGRES_DB: discourse
-      POSTGRES_PASSWORD: CHANGE_ME
+      POSTGRES_PASSWORD: ci-discourse-db-password
       POSTGRES_USER: discourse
     healthcheck:
       test:
@@ -1933,7 +1933,7 @@ services:
       PAPERLESS_DBUSER: paperless
       PAPERLESS_OCR_LANGUAGE: eng
       PAPERLESS_REDIS: redis://paperless-ngx-redis:6379
-      PAPERLESS_SECRET_KEY: CHANGE_ME
+      PAPERLESS_SECRET_KEY: ci-paperless-secret-key
       PAPERLESS_TIME_ZONE: Europe/Paris
       PAPERLESS_URL: https://paperless.localhost
       USERMAP_GID: "1000"

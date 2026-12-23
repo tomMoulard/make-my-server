@@ -10,9 +10,11 @@ log_file=log.log
 export N8N_RUNNERS_AUTH_TOKEN="${N8N_RUNNERS_AUTH_TOKEN:-ci-n8n-runner-token}"
 # The same applies to the secrets that have no default value.
 export BITWARDEN_ADMIN_TOKEN="${BITWARDEN_ADMIN_TOKEN:-ci-bitwarden-admin-token}"
+export DISCOURSE_POSTGRES_PASSWORD="${DISCOURSE_POSTGRES_PASSWORD:-ci-discourse-db-password}"
 export JITSI_JICOFO_AUTH_PASSWORD="${JITSI_JICOFO_AUTH_PASSWORD:-ci-jitsi-jicofo-password}"
 export JITSI_JVB_AUTH_PASSWORD="${JITSI_JVB_AUTH_PASSWORD:-ci-jitsi-jvb-password}"
 export MUMBLE_SUPERUSER_PASSWORD="${MUMBLE_SUPERUSER_PASSWORD:-ci-mumble-password}"
+export PAPERLESS_NGX_SECRET_KEY="${PAPERLESS_NGX_SECRET_KEY:-ci-paperless-secret-key}"
 export PEERTUBE_DB_PASSWORD="${PEERTUBE_DB_PASSWORD:-ci-peertube-db-password}"
 export SIYUAN_ACCESS_AUTH_CODE="${SIYUAN_ACCESS_AUTH_CODE:-ci-siyuan-auth-code}"
 export STIRLING_PDF_ADMIN_PASSWORD="${STIRLING_PDF_ADMIN_PASSWORD:-ci-stirling-pdf-password}"

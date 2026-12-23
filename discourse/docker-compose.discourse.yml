@@ -11,7 +11,7 @@ services:
       # https://github.com/discourse/discourse/blob/main/config/discourse_defaults.conf
       DISCOURSE_DB_HOST: 'discourse-postgres'
       DISCOURSE_DB_NAME: 'discourse'
-      DISCOURSE_DB_PASSWORD: '${DISCOURSE_POSTGRES_PASSWORD:-CHANGE_ME}'
+      DISCOURSE_DB_PASSWORD: '${DISCOURSE_POSTGRES_PASSWORD:?set in .env}'
       DISCOURSE_DB_USERNAME: 'discourse'
       # The accounts with these emails become administrators on sign up.
       DISCOURSE_DEVELOPER_EMAILS: '${DISCOURSE_DEVELOPER_EMAILS:-admin@localhost}'
@@ -42,7 +42,7 @@ services:
     image: 'pgvector/pgvector:${DISCOURSE_POSTGRES_IMAGE_VERSION:-pg18}'
     environment:
       POSTGRES_DB: 'discourse'
-      POSTGRES_PASSWORD: '${DISCOURSE_POSTGRES_PASSWORD:-CHANGE_ME}'
+      POSTGRES_PASSWORD: '${DISCOURSE_POSTGRES_PASSWORD:?set in .env}'
       POSTGRES_USER: 'discourse'
     healthcheck:
       test: ['CMD', 'pg_isready', '-U', 'discourse']

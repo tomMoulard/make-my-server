@@ -19,7 +19,7 @@ services:
       PAPERLESS_DBUSER: '${PAPERLESS_NGX_POSTGRES_USER:-paperless}'
       PAPERLESS_OCR_LANGUAGE: '${PAPERLESS_NGX_OCR_LANGUAGE:-eng}'
       PAPERLESS_REDIS: 'redis://paperless-ngx-redis:6379'
-      PAPERLESS_SECRET_KEY: '${PAPERLESS_NGX_SECRET_KEY:-CHANGE_ME}'
+      PAPERLESS_SECRET_KEY: '${PAPERLESS_NGX_SECRET_KEY:?set in .env}'
       PAPERLESS_TIME_ZONE: '${TZ:-Europe/Paris}'
       # Paperless trusts this origin for CSRF and adds its host to the
       # allowed hosts.
